@@ -1255,6 +1255,7 @@ private:
 
         if (!req) return -20;
 
+        std::scoped_lock lock(static_line_data[line].mtx);
         static_line_data[line].request = req;
 
         return 0;
