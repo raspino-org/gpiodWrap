@@ -1,154 +1,168 @@
-# Changelog gpiodWrap
-# Autor Kay Donau
+# Changelog – gpiodWrap
+**Author:** Kay Donau
 
-Alle signifikanten Änderungen am gpiodWrap werden hier dokumentiert.
-
-
-## [1.2.2] - 01.10.2026
-
-> Umstellung des Signal-Handlings auf konform POSIX "asynchronous signal safety",
-  keine Deadlocks, Datenbeschädigung oder undefiniertes Verhalten.
-
-> Das Signal-Handling kann vor dem kompilieren deaktivieren werden,
-  näheres dazu in steht in der Readme und Diskussionen zu gpiodWrap-1.2.2
-
-### Fixed
-- setupSignalHandling() Übernimmt das Handling und startet den watchdog thread 
-- gpiodWrap()           Signalabschaltung wird nicht mehr benötigt 
-- getPinErrorNum()      Rückgabe-Fehler 
-- watchInterrupt()      Wertet jetzt pin-value aus und gibt den gewünschten edge zurück.
+All notable changes to **gpiodWrap** will be documented in this file.
 
 ---
 
-## [1.2.1] - 29.09.2026
+## [2.0.0] - 2026-11-29
 
-> Das Signal-Handling kann jetzt flexibel über den Konstruktor deaktiviert werden,
-  sodass die volle Kontrolle über das Abfangen von Signalen (wie SIGINT oder SIGTERM)
-  in eigenen Anwendung übernommen werden kann.
+> **License Change:** Switched to the **GNU General Public License v3.0 (GPLv3)**.
+>
+> **Major Release Notice:** Due to fundamental architectural improvements, **v2.0.0** introduces breaking API changes. Existing user code must be adapted to the new `gpiodWrap` structure—the gains in performance, determinism, and type safety make it well worth the upgrade.
+
+### Architecture & Performance
+- **Lock-Free Fixed-Array Architecture:** Replaced dynamic `std::map` lookups and heavy mutex locking with fixed-size, cache-aligned per-line arrays (`static_line_data`, `line_threads`, `pulse_flags`, `pwm_flags`, `irq_flags`). Each GPIO line now owns a dedicated memory region optimized to fit cleanly into the CPU cache.
+- **32-Bit Packed Atomic `PinFlags`:** Introduced a lock-free 32-bit bitfield register (`LineFlags` / `PinFlags`) per worker type, allowing runtime updates to worker states (`RUN`, `PAUSE`, `STOP`), run modes (`LOOP`, `SEQUENCE`), timing strategies (`AUTO`, `SLEEP`, `HYBRID`, `BUSY`), idle cooldowns, and thread priorities without mutex contention or thread restarts.
+- **Timing Engine (`idle_offset` & `spinHybrid`):**
+  - *Idle Offset Calibration:* Calibrates the mathematical timing baseline during idle states to compensate for Linux kernel scheduling latency, minimizing baseline jitter regardless of system load.
+  - *Hybrid Spin Mechanism:* The `spinHybrid` timing mode absorbs dynamic CPU load fluctuations by sleeping for coarse intervals and actively spinning on the CPU core during tight final time margins.
+- **POSIX Realtime Scheduling (`SCHED_FIFO` / `SCHED_OTHER`):** Added per-worker realtime thread priority control (`NONE`, `LOW`, `MEDIUM`, `HIGH`, `MAX`) via `pthread_setschedparam` with graceful fallback when running without root privileges.
+- **ARMv6 & Cross-Pi Compatibility:** Replaced `std::atomic<bool>` flags with 32-bit `std::atomic<uint32_t>` operations to guarantee lock-free execution (`LDREX`/`STREX`) even on legacy single-core Raspberry Pi 1 / Zero (ARMv6) boards. Built against C++17/C++20 standards with an optimized CMake build system across Raspberry Pi 1 through 5.
+- **Hardware & Kernel Debouncing:** Input debouncing now leverages Linux kernel `hrtimer` intervals or native hardware debouncing on Raspberry Pi 5 (RP1).
+
+### Type-Safe Pin Configuration
+- **Split `InputMode` & `OutputMode` Enums:** Separated pin directions into strictly typed `InputMode` (`INPUT`, `PULLUP`, `PULLDOWN`, `BIAS_DISABLE`) and `OutputMode` (`OUTPUT`, `OUTPUT_PULLUP`, `OPEN_DRAIN`, `OPEN_SOURCE`, `PUSH_PULL`) enums, eliminating invalid combinations (such as output interrupts) at compile time.
+- **Three-Tier Configuration API:**
+  - *Beginner / Standard:* Simple one-liners like `configurePin(pin, PULLUP, 20)` or `configurePin(pin, OUTPUT)`.
+  - *Interrupt Input:* Dedicated `configurePin(pin, InputMode, PinEdge, debounce)` overload.
+  - *Expert / Full Control (`PinConfig` Struct):* Full low-level hardware control over direction, bias, drive, edge detection, active-low polarity, debounce, consumer label, and event clock source (`MONOTONIC` / `REALTIME`).
 
 ### Added
-- gpiodWrap(): Auto Chip / SignalHandling::Enabled
-- gpiodWrap(SignalHandling sh): SignalHandling::Enabled / Disabled (default=Enabled) gedeckelt mit enum class
-- gpiodWrap(pin): Für die spezielle Chip-Auswahl
-- getStrErr(): Text-Ausgabe des ErrorRegisters
-- getStrErrPin(pin): Text-Ausgabe pin fehler 
+- **`pulsePin()`:** Asynchronous, lock-free pulse generator supporting both direct duration parameters (`high_duration`, `low_duration`) and live `PinFlags` control.
+- **`pwmPin()`:** Microsecond-precision software PWM generator (`duty_cycle`, `frequency_hz`) backed by the unified `dynamicWorker` engine with live parameter and flag updates.
+- **`interruptPin()`:** Unified asynchronous edge-interrupt listener supporting flexible callbacks (`void()`, `void(int)`, `void(int, PinEdgeLevel)`, `void(int, PinEdgeLevel, uint64_t)`), selectable timestamp units (`NANOS`, `MICROS`, `MILLIS`), one-shot mode (`SEQUENCE`), and cooldown pauses via `PinFlags`.
+- **`getPinChange()`:** Monitors a GPIO pin for a specific level transition via polling.
+- **`getChipInfo()`:** Retrieves metadata (name, label, line count) for the active GPIO chip.
+- **`resetPin()`:** Safely stops active worker threads on a line and resets the pin to a defined logic level.
+- **`releasePin()`:** Releases the kernel line request and clears all associated line settings and resources.
+- **`getDebugMsg()`:** Returns a readable text of the API error codes.
 
 ### Changed
-- getErrorStr(): Wurde komplett neu geschrieben und in getStrErr() bzw. getStrErrPin() umbenannt.
+- **`configurePin()`:** Redesigned around `InputMode`, `OutputMode`, `PinEdge`, and `PinConfig` with integrated kernel/hardware debouncing.
 
 ### Fixed
-- Signal-Handling
-- watchInterrupt()
-- signalHandler()
-
-- getPinErrorNum(): return 0;
-
----
-
-## [1.2.0] - 26.09.2026
-
-> Schwerpunkte: Thread-Sicherheit, Sicherer Ausgangszustand der Pins, Fehler-Behandlung, Event-Behandung
-> CMake-System: Vereinfachtes erstellen der Beispiele.
-
-### Added
-- getPinEvent(pin, debounce_ms): Liest Pin-Flankenereignisse mit integrierter Software-Entprellung aus und gibt PinEvent (IS_RISING, IS_FALLING, NO_EVENT) zurück.
-
-- bindInterrupt(pin, dir, edge, debounce_ms): Registriert und konfiguriert einen GPIO-Pin für Interrupt-Erkennung mit frei wählbarer Flanke und Entprellzeit.
-- unbindInterrupt(pin): Meldet den Interrupt für den angegebenen Pin ab und beendet den zugehörigen Thread.
-- watchInterrupt(pin, callback): Startet die Interrupt-Überwachung für einen Pin und übergibt erkannte Events an den angegebenen Callback (void() oder void(int)).
-
-- anyGlobalError(): Prüft, ob überhaupt ein Globaler-Fehler im Register vorliegt.
-- hasGlobalError(enum): Prüft, ob ein bestimmter Fehler im Bitregister gesetzt ist.
-- getGlobalErrorNum(): Gibt die Bit-Nummer des ersten globalen Fehlers zurück.
-
-- anyPinError(pin): Prüft, ob überhaupt Pin-Fehler im Register vorliegt.
-- hasPinError(pin, enum): Prüft, ob ein spezifischer Pin-Fehler im Bitregister gesetzt ist.
-- getPinErrorNum(pin): Gibt die Bit-Nummer des ersten aktiven Pin-Fehlers zurück.
-
-- clearGlobalErrors(): Setzt das globale Fehler-Register zurück.
-- clearGlobalError(enum): Löscht gezielt Fehler im globalen Fehler-Register.
-
-- clearPinErrors(pin): Setzt das ganze Fehler-Register eines Pins zurück.
-- clearPinError(pin, enum): Löscht den angegebenen Pin-Fehler in seinem Register.
-
-### Komfort
-- getErrorStr(): Gibt den globalen Systemfehler als Text zurück.
-- getErrorStr(enum): Gibt spezifische Globale-Fehler zurück.
-- getErrorStr(pin): Gibt den aktuellen Fehler des angegebenen Pins als Text zurück.
-- getErrorStr(enum, pin): Gibt spezifische Pin-Fehler zurück.
-
-- softPwm(pin, percent, frequency): Ersetzt pwmPin(). Wurde auf Mikroskunden-Präzision (high_us, low_us) umgestellt und erlaubt dynamische Änderungen des Duty Cycles zur Laufzeit ohne Thread-Neustart.
-
-### Private
-- registerPin(): Übernimmt zentral die Konfiguration der GPIO-Lines via libgpiod v2 API (gpiod_line_settings, gpiod_line_config, gpiod_request_config).
-- PinState Struct: Zentralisierte Struktur zur Verwaltung aller Pin-Ressourcen (Requests, Threads, PWM-Zustände und dedizierte Entprell-Instanzen).
-- InterruptWorker: Dedizierter Worker-Thread mit thread-sicherer Ereignis-Warteschlange (std::queue, std::condition_variable) zur entkoppelten Callback-Ausführung.
-- safeStatePin(): Schaltet Output-Pins beim Schließen oder Zurücksetzen automatisch in einen sicheren Input- und Ausgangs-Zustand um.
-
-- Signal-Handler (SIGINT, SIGTERM) zur automatischen und sicheren Freigabe der GPIO-Ressourcen bei unvorhergesehenem Anwendungsabbruch.
-
-- ErrorRegister Enum: Bitmasken-basierte Fehlerverwaltung (uint16_t) für System- und Pin-Ebene.
-
-### Expanded
-- getPin(pin, debounce_ms): Gibt nun PinValue zur ausnahmefreien Fehlerbehandlung zurück und unterstützt optional direkte Software-Entprellung.
-- closeChip(): Beendet alle aktiven Threads und den Interrupt-Worker sauber, leert die Event-Queue, setzt Ausgänge in einen sicheren Zustand zurück und gibt den Chip abfang- und ausnahmesicher frei.
-- Namespace gpiodwrap: Name korrigiert (gpiowrap -> gpiodwrap) und um Aliase für PinEvent- und ErrorRegister-Konstanten erweitert.
+- **`findChip()`:** An edge case regarding chip detection has been resolved for various Raspberry Pi board revisions, with optimizations implemented for compatible OS and kernel versions..
 
 ### Removed
-- debouncePin(): Die separate Entprell-Funktion wurde entfernt; Entprellung ist nun direkt in getPin(), getPinEvent() und watchInterrupt() integriert.
-- attachInterrupt() / detachInterrupt(): Ersetzt durch das neue, flexiblere API-Trio bindInterrupt(), watchInterrupt() und unbindInterrupt().
-- pwmPin(): Ersetzt durch softPwm().
-- Exceptions in Basisfunktionen weitgehend entfernt und durch std::optional sowie den internen Fehler-Speicher ersetzt.
+- **`getDebouncedEventLocked()`:** Replaced by native kernel/hardware debouncing and the new `interruptWorker`.
+- **`blinkPin()`:** Superseded by the far more flexible `pulsePin()` and `pwmPin()` engines.
+- **`bindInterrupt()` / `watchInterrupt()` / `unbindInterrupt()`:** Consolidated into the streamlined `configurePin()` + `interruptPin()` + `resetPin()`/`releasePin()` workflow.
+- **`All errors & debug methods`:** Replacement `getDebugMsg()`.
+---
 
-### Changed
-- Direction Enum: Umbenannt in PinDirection zur eindeutigen Abgrenzung.
-- Interrupt Event Handling: Vollständig überarbeitete Entkopplung zwischen der libgpiod-Hardware-Event-Schleife und der Callback-Ausführung via Interrupt-Worker-Queue, um Blocking im Event-Loop zu verhindern.
-- Entprell-Architektur: Basiert nun auf dedizierten DebounceState-Strukturen pro Pin und Anwendungsfall (Lesen, Event, Interrupt).
+## [1.2.2] - 2026-10-01
+
+> **POSIX Async-Signal-Safe Signal Handling:** Refactored signal handling to strictly comply with POSIX asynchronous signal safety, eliminating potential deadlocks, data corruption, or undefined behavior.
+>
+> Signal handling can now be disabled at compile time (see README and v1.2.2 discussions for details).
 
 ### Fixed
-- Thread-Safety-Probleme bei gleichzeitigem Zugriff auf Pin-Zustände durch konsequente Verwendung von Mutexes (mtx, errorMtx, interruptQueueMtx).
-- Mögliche Ressourcenlecks und hängende Threads beim abrupten Beenden der Anwendung durch Signalabfangung und atomare Laufzeit-Flags.
-
+- **`setupSignalHandling()`:** Now manages signal setup and launches the dedicated watchdog thread.
+- **`gpiodWrap()`:** Removed redundant signal-disabling logic from the constructor.
+- **`getPinErrorNum()`:** Fixed error code return value.
+- **`watchInterrupt()`:** Properly evaluates pin values and returns the requested edge direction.
 
 ---
 
+## [1.2.1] - 2026-09-29
 
-## [1.1.0] - 07.09.2026
+> Signal handling can now be flexibly disabled via the constructor, allowing user applications to retain full control over `SIGINT` and `SIGTERM`.
 
 ### Added
-- openChip()`: Neue Methode zum initialisieren des GPIO-Chips. Wird keine Chipnummer eingegeben wir der GPIO-Chip automatisch initialisiert.
-- findChip()`: Diese Funktion findet anhand der Label pinctrl-rp1, rp1-gpio, pinctrl-bcm2712, pinctrl-bcm2835 den richtingen Pfad der Raspberry Pi Boards 1-5 und übergibt in an den gpiod_chip_open Prozess.
-- Chip Optionen`: Konstruktor übergabe eines bestimmten GPIO-Chips bleibt erhalten, es kann auch openChip als übergabe genutzt werden
-
-- closeChip()`: Sicheres beenden aller Threads und Ressourcen freigeben während der Laufzeit. 
-
-
----
-
- 
-## [1.0.0] - 04.09.2026
-
-> Vollständiges Refactoring / "Neugeburt" auf libgpiod 2.x API
-> Klassenname angepasst gpiodWrapper zu gpiodWrap
-
-### Added
-- API-Shortcuts (`namespace gpiowrap`): Globale Aliase (`INPUT`, `OUTPUT`, `PULLUP`, `HIGH`, `LOW`, `RISING`, `FALLING`, etc.) für eine intuitive, Arduino-nahe Syntax ohne Namenskonflikte oder Makro-Probleme.
-- debouncePin()`: Neue eingebaute Entprell-Methode zur sauberen Auswertung von Tastern, Reeds oder >Sensoren im Loop.
-- Thread-Safety: Vollständige Absicherung aller Klassenressourcen via `std::mutex` und `std::atomic` für robusten Multithread-Einsatz.
+- **`gpiodWrap()`:** Default constructor with automatic chip detection and `SignalHandling::Enabled`.
+- **`gpiodWrap(SignalHandling sh)`:** Constructor overload using `enum class SignalHandling` (`Enabled` / `Disabled`, default `Enabled`).
+- **`gpiodWrap(pin)`:** Constructor overload for targeted chip selection.
+- **`getStrErr()`:** Returns a human-readable description of global `ErrorRegister` flags.
+- **`getStrErrPin(pin)`:** Returns a human-readable description of pin-specific errors.
 
 ### Changed
-- Kapselung von Enums: Enums (`Direction`, `PinValue`, `Edge`) wurden als `enum class` direkt in die Klasse `gpiodWrap` verschoben (starke Typisierung, kein Global-Scope-Pollution).
-- libgpiod 2.x Standard: Aktualisierung aller Event-Enums auf die korrekte libgpiod 2.x Nomenklatur (z. B. `GPIOD_LINE_EDGE_RISING`).
+- **`getErrorStr()`:** Completely rewritten and split into `getStrErr()` and `getStrErrPin()`.
 
 ### Fixed
-- Deadlock-Behebung in Interrupts: `stopPinThread()` prüft nun die Thread-ID (`get_id()`), was Einfrieren/Deadlocks verhindert, wenn ein Interrupt-Callback versucht, sich selbst neu zu konfigurieren oder zu stoppen.
-- Performance & Buffer-Leak: `gpiod_edge_event_buffer` wird in Event-Loops jetzt einmalig statt pro Durchlauf allokiert und wiederverwendet (verhindert Heap-Fragmentierung).
-- Data Races vermieden: Sichere Aufrufe und Löschungen von Thread-Handles und Edge-Events.
-
+- Signal handling edge cases, `watchInterrupt()`, `signalHandler()`, and `getPinErrorNum()` (`return 0;`).
 
 ---
 
+## [1.2.0] - 2026-09-26
 
-## [0.1.1] - 16.01.2026
+> **Focus Areas:** Thread safety, safe pin default states, structured error handling, and decoupled event processing.
+> **CMake Build System:** Simplified compilation of example applications.
+
+### Added
+- **`getPinEvent(pin, debounce_ms)`:** Reads pin edge events with integrated software debouncing and returns `PinEvent` (`IS_RISING`, `IS_FALLING`, `NO_EVENT`).
+- **`bindInterrupt(pin, dir, edge, debounce_ms)`:** Registers and configures a GPIO line for edge interrupt detection.
+- **`unbindInterrupt(pin)`:** Unregisters the interrupt for the given pin and terminates its worker thread.
+- **`watchInterrupt(pin, callback)`:** Starts interrupt monitoring and dispatches events to `void()` or `void(int)` callbacks.
+- **Global Error Register API:** `anyGlobalError()`, `hasGlobalError(enum)`, `getGlobalErrorNum()`, `clearGlobalErrors()`, `clearGlobalError(enum)`.
+- **Pin Error Register API:** `anyPinError(pin)`, `hasPinError(pin, enum)`, `getPinErrorNum(pin)`, `clearPinErrors(pin)`, `clearPinError(pin, enum)`.
+- **Error Descriptions:** `getErrorStr()`, `getErrorStr(enum)`, `getErrorStr(pin)`, `getErrorStr(enum, pin)`.
+- **`softPwm(pin, percent, frequency)`:** Replaced `pwmPin()` with microsecond-precision (`high_us`, `low_us`) timing and lock-free runtime duty cycle updates without restarting threads.
+
+### Internal / Private Improvements
+- **`registerPin()`:** Centralized GPIO line setup using the `libgpiod` v2 API (`gpiod_line_settings`, `gpiod_line_config`, `gpiod_request_config`).
+- **`PinState` Struct:** Centralized per-pin resource management (requests, threads, PWM states, and debounce instances).
+- **`InterruptWorker`:** Dedicated worker thread backed by a thread-safe event queue (`std::queue`, `std::condition_variable`) to decouple callbacks from the hardware event loop.
+- **`safeStatePin()`:** Automatically transitions output pins into a safe state upon reset or shutdown.
+- **Signal Handler (`SIGINT`, `SIGTERM`):** Automatic GPIO resource cleanup on unexpected termination.
+- **`ErrorRegister` Enum:** 16-bit bitmask error tracking for global and per-pin diagnostics.
+
+### Changed & Expanded
+- **`getPin(pin, debounce_ms)`:** Returns `PinValue` for exception-free error handling and supports inline software debouncing.
+- **`closeChip()`:** Gracefully terminates all worker threads, drains queues, puts outputs into a safe state, and releases the GPIO chip.
+- **`namespace gpiodwrap`:** Corrected namespace spelling (`gpiowrap` -> `gpiodwrap`) and added aliases for `PinEvent` and `ErrorRegister` constants.
+
+### Removed
+- **`debouncePin()`:** Integrated directly into `getPin()`, `getPinEvent()`, and `watchInterrupt()`.
+- **`attachInterrupt()` / `detachInterrupt()`:** Replaced by `bindInterrupt()`, `watchInterrupt()`, and `unbindInterrupt()`.
+- **`pwmPin()`:** Replaced by `softPwm()`.
+- **Exceptions in Core Functions:** Replaced with `std::optional` and the internal error register.
+- **Enum & Architecture Refactors:** Renamed `Direction` to `PinDirection`; decoupled `libgpiod` edge loops from callback execution; introduced dedicated per-pin `DebounceState` structs.
+
 ### Fixed
-- GPIOD_LINE_BIAS_DISABLE -> GPIOD_LINE_BIAS_D
+- Resolved thread-safety race conditions via consistent mutex locking (mtx, errorMtx, interruptQueueMtx).
+- Prevented resource leaks and hanging threads during abrupt shutdowns using signal handling and atomic runtime flags.
+
+---
+
+## [1.1.0] - 2026-09-07
+
+
+### Added
+
+- **`openChip(): Initializes the GPIO chip automatically if no chip index is specified.
+- **`findChip(): Automatically detects the appropriate GPIO chip path across Raspberry Pi 1–5 boards by matching chip labels (pinctrl-rp1, rp1-gpio, pinctrl-bcm2712, pinctrl-bcm2835).
+- **`Flexible Chip Selection: Retained explicit chip selection via the constructor while adding runtime initialization through openChip().
+- **`closeChip(): Safely stops all active threads and releases chip resources at runtime.
+
+---
+
+## [1.0.0] - 2026-09-04
+
+Complete Rewrite: Ground-up refactoring built on the libgpiod 2.x C API.
+Renamed main class from gpiodWrapper to gpiodWrap.
+
+### Added
+
+- **`API Shortcuts (namespace gpiodwrap): Global aliases (INPUT, OUTPUT, PULLUP, HIGH, LOW, RISING, FALLING, etc.) for clean, Arduino-like syntax without macro collisions.
+- **`debouncePin(): Built-in software debouncing helper for buttons, reed switches, and mechanical sensors.
+- **`Thread Safety: Full synchronization of class resources via std::mutex and std::atomic.
+
+### Changed
+
+- Scoped Enums: Moved Direction, PinValue, and Edge into gpiodWrap as strongly typed enum class definitions.
+- libgpiod 2.x Compliance: Updated all event types to official libgpiod 2.x nomenclature (e.g., GPIOD_LINE_EDGE_RISING).
+
+### Fixed
+
+- Interrupt Self-Stop Deadlock: stopPinThread() checks std::this_thread::get_id() to prevent deadlocks if a callback stops or reconfigures its own thread.
+- Event Buffer Reuse: Allocated gpiod_edge_event_buffer once per event loop instead of per iteration, preventing heap fragmentation and memory leaks.
+- Data Races: Secured thread handle lifecycle and edge event cleanup.
+
+---
+
+## [0.1.1] - 2026-01-16
+
+### Fixed
+
+- Corrected GPIOD_LINE_BIAS_DISABLE constant mapping.

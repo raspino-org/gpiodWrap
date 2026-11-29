@@ -1,200 +1,60 @@
 <div align="center">
-  <img src="/resources/images/gw.png" alt="gpiodWrap Logo" width="260">
+  <img src="/resources/images/logo/gw.png" alt="gpiodWrap Logo" width="260">
+  <br><br>
+  Modern C++ on the Raspberry Pi, as easy as Arduino. Engineered for real-time determinism—designed to make GPIO access on Linux and Raspberry Pi simple, readable, and intuitive.  
 </div>
 <br>
-
-A lightweight and user-friendly C++ wrapper for **libgpiod 2.x**, designed to make GPIO access on Linux and Raspberry Pi simple, readable, and intuitive.
-  
-#### Now also available for libgpiod-V1 (v1.6.x) <a href="https://github.com/raspino-org/gpiodWrapV1">gpioWrapV1</a>
----
-
-## ✨ Features
-
-✔️ Simple GPIO input/output  
-✔️ One-line pin configuration  
-✔️ Pin Event (IS_RISING, IS_FALLING)  
-✔️ Interrupt support (RISING, FALLING, BOTH)  
-✔️ Non-blocking debouncing function  
-✔️ Automatic cleanup & securely reset  
-✔️ No dynamic memory handling required  
-✔️ Asynchron and without continuous polling  
-✔️ Works with libgpiod 2.x  
-
-
----
-# 🧩 Provided Functions
-
-Instead of complex gpiod structures, this wrapper provides easy functions like:
-
-<br>
-<table width="100%">
-  <thead>
-    <tr>
-      <th align="left" width="450">Basic configuration</th>
-      <th align="left" width="550">Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>gpiodWrap gpio</code></td>
-      <td>Automatic search chip number.</td>
-    </tr>
-    <tr>
-      <td><code>gpiodWrap gpio(chipnum)</code></td>
-      <td>Specific chip number.</td>
-    </tr>
-  </tbody>
-</table>
-<br><br>
-<table width="100%">
-  <thead>
-    <tr>
-      <th align="left" width="450">Basic function</th>
-      <th align="left" width="550">Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>openChip(chipnum)</code></td>
-      <td>Open specifically.</td>
-    </tr>
-    <tr>
-      <td><code>closeChip()</code></td>
-      <td>Returns outputs to a safe state, releases resources.</td>
-    </tr>
-    <tr>
-      <td><code>configurePin(pin, direction)</code></td>
-      <td>Configured and registered PIN.</td>
-    </tr>
-    <tr>
-      <td><code>setPin(pin, HIGH/LOW)</code></td>
-      <td>Sets pin high/low.</td>
-    </tr>
-    <tr>
-      <td><code>getPin(pin, debounce)</code></td>
-      <td>Reads pin optional debouncing.</td>
-    </tr>
-    <tr>
-      <td><code>getPinEvent(pin, debounce)</code></td>
-      <td>Reads pin edge events with integrated software debouncing and outputs PinEvent.</td>
-    </tr>
-    <tr>
-      <td><code>resetPin(pin)</code></td>
-      <td>resets the PIN and releases its resources.</td>
-    </tr>
-  </tbody>
-</table>
-<br><br>
-<table width="100%">
-  <thead>
-    <tr>
-      <th align="left" width="450">Interrupt methods</th>
-      <th align="left" width="550">Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>bindInterrupt(pin, direction, edge, debounce)</code></td>
-      <td>Registers and configures a GPIO pin for interrupt detection with debouncing.</td>
-    </tr>
-    <tr>
-      <td><code>watchInterrupt(pin, userCallback void/void(int))</code></td>
-      <td>Interrupt monitoring; passes events to the specified callback.</td>
-    </tr>
-    <tr>
-      <td><code>unbindInterrupt(pin)</code></td>
-      <td>Disables interrupt for pin and terminates the associated thread.</td>
-    </tr>
-  </tbody>
-</table>
-<br><br>
-<table width="100%">
-  <thead>
-    <tr>
-      <th align="left" width="450">Error handling</th>
-      <th align="left" width="550">Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>anyGlobalError()</code></td>
-      <td>Returns a global error</td>
-    </tr>
-    <tr>
-      <td><code>hasGlobalError(enum)</code></td>
-      <td>Returns a specific global error</td>
-    </tr>
-    <tr>
-      <td><code>getGlobalErrorNum()</code></td>
-      <td>Returns global error number.</td>
-    </tr>
-    <tr>
-      <td><code>anyPinError(pin)</code></td>
-      <td>Returns a pin error</td>
-    </tr>
-    <tr>
-      <td><code>hasPinError(pin, enum)</code></td>
-      <td>Returns a specific pin error.</td>
-    </tr>
-    <tr>
-      <td><code>getPinErrorNum(pin)</code></td>
-      <td>Returns pin error number.</td>
-    </tr>
-    <tr>
-      <td><code>clearGlobalErrors()</code></td>
-      <td>Clears all global errors</td>
-    </tr>
-    <tr>
-      <td><code>clearGlobalError(enum)</code></td>
-      <td>Clears specific global error</td>
-    </tr>
-    <tr>
-      <td><code>clearPinErrors(pin)</code></td>
-      <td>Clears all specific pin errors</td>
-    </tr>
-    <tr>
-      <td><code>clearPinError(pin, enum)</code></td>
-      <td>Clears specific pin error</td>
-    </tr>
-  </tbody>
-</table>
-<br><br>
-<table width="100%">
-  <thead>
-    <tr>
-      <th align="left" width="450">Komfort functions</th>
-      <th align="left" width="550">Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>getStrErr()</code></td>
-      <td>Returns error as text.</td>
-    </tr>
-    <tr>
-      <td><code>getStrErrPin(pin)</code></td>
-      <td>Returns specific pin errors.</td>
-    </tr>
-    <tr>
-      <td><code>blinkPin(pin, interval, time)</code></td>
-      <td>e.g., implementing an status LED</td>
-    </tr>
-    <tr>
-      <td><code>softPwm(pin, percent, frequency)</code></td>
-      <td>Dynamic Software PWM control LEDs, BUZZER...</td>
-    </tr>
-    <tr>
-      <td><code>detachPin(pin, PinValue, PinValue, interval)</code></td>
-      <td>e.g., status LEDs...</td>
-    </tr>
-  </tbody>
-</table>
 <br>
 
-Perfect for hobbyists, students, and projects where you just want GPIO control without becoming a libgpiod expert.
+##### Now also available for libgpiod-V1 (v1.6.x) <a href="https://github.com/raspino-org/gpiodWrapV1">gpioWrapV1</a>
+---
+`gpiodWrap` is a header-only C++17 wrapper built on top of Linux `libgpiod` (v2) and part of the **[Raspino Initiative](https://raspino.org)** (External link). It replaces the complexity of raw kernel character device APIs with clean, Arduino inspired functions while offering multi threaded pulse generation, software PWM, hardware edge interrupts, and oscilloscope calibrated jitter compensation.
+
+📖 **[Read the Full HTML Documentation](https://raspino.org/projects/gpiodwrap/index.php)**  (External link) *(or open `docs/...`)*  
+
+📊 **[Explore benchmarks & measurement results](https://www.raspino.org/projects/gpiodwrap/benchmarks.php))**  (External link)  
 
 ---
 
+## ✨ Highlights
+
+* **Arduino-Style Simplicity:** Familiar, readable calls (`configurePin`, `setPin`, `getPin`, `pulsePin`, `pwmPin`, `interruptPin`) with sensible defaults.
+* **Header-Only & Lightweight:** No heavy external frameworks just include `gpiodWrap.hpp`.
+* **Non-Blocking Background Workers:** Dedicated per pin worker threads handle pulse queues, software PWM, and asynchronous edge interrupts without blocking `main()`.
+* **Real-Time Fine-Tuning (`PinFlags`):** Control spin wait strategies (`OFF`, `YIELD`, `NOP`, `BUSY`), Linux real time thread priorities (`SCHED_FIFO`), and board specific jitter offsets measured with a Rigol oscilloscope.
+* **Safe-Signal & Watchdog-Handling:** Builtin lock-free POSIX signal handling (`SIGINT` / `SIGTERM`) ensures worker threads stop and GPIO lines return to a safe state on exit.
+
+---
+
+## 🚀 Quick Start: Button & LED
+
+```cpp
+#include "gpiodWrap.hpp"
+
+gpiodWrap gpio; // Chip auto detection active
+
+constexpr int button = 27;
+constexpr int led    = 17;
+
+int main() {
+    // Recommended: import convenience aliases inside local function scope
+    using namespace gpiodwrap;
+
+    gpio.configurePin(button, PULLUP);
+    gpio.configurePin(led, OUTPUT);
+
+    while (true) {
+        if (gpio.getPin(button) == LOW) {
+            gpio.setPin(led, HIGH);
+        } else {
+            gpio.setPin(led, LOW);
+        }
+    }
+}
+```
+**Important Note:** All public functions expect the **BCM GPIO line number** (e.g., `17` for GPIO17).
+
+---
 
 ## 📦 Dependencies
 
@@ -207,24 +67,27 @@ Perfect for hobbyists, students, and projects where you just want GPIO control w
 Install libgpiod-dev build-essential cmake:
 
 ```bash
-sudo apt update
-sudo apt install -y libgpiod-dev build-essential cmake
+sudo apt update && sudo apt install libgpiod-dev build-essential cmake
 
+
+# CMake Build (output directory bin)
+cd gpiodWrap
+mkdir build && cd build
+cmake ..
+make -j4
+
+
+# Or Compile in a shared folder
+g++ -std=c++17 -O2 main.cpp -o app -lgpiod -pthread
+
+# Run
+./app
 ```
+---
 
-## System Requirements for V2
+## 👮🏼‍♂️ No Root Required
 
-gpiodWrap (V2) relies heavily on the modern Linux GPIO UAPI v2.
-
-- **Supported OS:** Debian 12 (Bookworm) or newer / Raspberry Pi OS (Bookworm) or newer.
-- **Minimum Linux Kernel:** 5.10+ (Check with `uname -r`)
-- **Hardware:** Optimised for Raspberry Pi 5 (RP1), compatible with Pi 3/4.
-
-*Note: For older systems (Debian Buster/Bullseye) or older hardware (Pi 1/2 with legacy OS), please use <a href="https://github.com/raspino-org/gpiodWrapV1">**gpioWrapV1**</a>*
-
-## No Root Required
-```
-
+```bash
 //Check the gpio group
   groups 
 
@@ -235,301 +98,41 @@ gpiodWrap (V2) relies heavily on the modern Linux GPIO UAPI v2.
   exit
 
 ```
----
-
-
-## 🚀 Basic Example
-
-```cpp
-
-#include <iostream>
-#include <chrono>
-#include <thread>
-
-#include "gpiodWrap.hpp"
-
-
-int main() {
-    try {
-
-        using namespace gpiodwrap;
-
-        gpiodWrap gpio;
-
-        gpio.configurePin(17, Output);
-
-        gpio.setPin(17, HIGH);
-        std::this_thread::sleep_for(std::chrono::seconds(1));
-    
-        gpio.setPin(17, LOW);
-        std::this_thread::sleep_for(std::chrono::seconds(1));
-  
-        gpio.resetPin(17);
-    }
-    catch (const std::exception& e) {
-        std::cerr << "Error: " << e.what() << std::endl;
-    }
-
-    // Destructor of gpiodWrap is called automatically
-    return 0;
-}
-
-```
 
 ---
 
+## 📚 Documentation Overview
 
-## ⚡ Interrupt Example
+The complete API reference, parameter tables, and code examples are available in the [`docs/`](docs/) directory:
 
-```cpp
-
-#include <iostream>
-#include <chrono>
-
-#include "gpiodWrap.hpp"
-
-gpiodWrap gpio;
-
-int main() {
-
-    using namespace gpiodwrap;
-
-    gpio.bindInterrupt(22, PULLUP, FALLING, 60);
-
-    gpio.watchInterrupt(pin, [](int pin) 
-         { std::cout << "Falling-Event on Pin: " << pin << std::endl; });
-
-    while (true) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-    }
-}
-
-```
+1. **[Overview & Architecture](docs/api.md)** - Namespace design, BCM numbering, and module overview.
+2. **[Quick Start & Basic I/O](docs/api.md#1-chip-initialization--lifecycle)** - `openChip`, `closeChip`, Watchdog/Signal handling, `PinConfig`, `setPin`, `getPin`, `getPinChange`.
+3. **[Pulse & Software PWM](docs/api.md#4-asynchronous-pulse--software-pwm)** - `pulsePin`, `pwmPin`, command queues (`LOOP` vs. `SEQUENCE`), and `setCycleCount`.
+4. **[Asynchronous Interrupts](docs/api.md#5-asynchronous-edge-interrupts)** - `interruptPin`, lambda callbacks, kernel debouncing, and clock sources.
+5. **[PinFlags & Real-Time Tuning](docs/pinflags.md)** - All 3 configuration styles, spin modes, thread priorities, and Raspberry Pi jitter offset table.
+6. **[CycleCount](docs/api.md#6-cycle-counters--live-runtime-control-pinflags)** - `setCycleCount` `getCycleCount` Sets the number of execution cycles (`0` = infinite) for all worker types per line.
+7. **[JitterOffset](docs/pinflags.md#7-idle-duration--jitter-offset-setidleduration-setjitteroffset)** - Compensates kernel wakeup latency in microsecond mode (`0` to `140 µs` in `20 µs` steps).
+8. **[Return & Error Codes](docs/api.md#8-return--error-codes).** - Readable terminal output of API error codes.
 ---
 
+## 📄 License: GNU GPLv3
+gpiodWrapV1 is 100% free and open-source software. You are welcome to use, modify, and share it in your personal, educational, and open-source projects. Under the GPLv3, any distributed software that incorporates gpiodWrapV1 must also remain free and open-source under the same license keeping improvements open for the entire Raspberry Pi community.
 
-📁 examples/
-```
+## What does GPLv3 actually mean and why was it chosen for this api & Raspino Initiative?
 
- ├── blink.cpp       // Make individual LEDs blink
- ├── button.cpp      // Input example
- ├── button_led.cpp  // Input / Output example
- ├── buzzer.cpp      // Alert example
- ├── error.cpp       // Error handling
- ├── fade_led.cpp    // Dynamic PWM control
- ├── interrupt.cpp   // Kernel-Event 
- ├── led.cpp         // Output example
- ├── mockup.cpp      // Event / Debounce stress test
- ├── pin_event.cpp   // Input event falling/rising
- └── pwm.cpp         // Static PWM control
+#### Protection Against Exploitation & Fairness for the Community
 
+* **Protection Against "OneWay Commercialization":**
+  Under permissive licenses like MIT or Apache 2.0, any vendor can take open-source code, embed it into a proprietary commercial product, sell it for profit, and never contribute a single improvement back to the community.
 
-```
- 
----
+* **Fairness Through Copyleft:**
+  With **GPLv3**, every **maker**, **student**, **hobbyist**, and **open-source project** is completely free to use, modify, and share these sources at zero cost. However, anyone who integrates this code into distributed software must also release their software under the GPLv3, ensuring that enhancements remain open for the entire **community**.
 
-
-## 📦 Install build-essential and CMake 
-```bash
-sudo apt update
-sudo apt upgrade -y
-sudo apt install build-essential -y
-sudo apt install cmake -y
-```
----
-
-
-## 🔧 Integration Example 
-
-CMake-System
-```
-cd gpioWarp
-mkdir build
-cd build
-cmake ..
-make or make -j4
-
-output bin/...
-```
----
-
-
-## 📦 Project Build Instructions
-
-```bash
-mkdir myproject
-cd myproject
-mkdir src include build
-mv ../gpioWrap/gpiodWrap.hpp include
-nano CMakeLists.txt
-cd build
-cmake ..
-make or make -j4
-cd ../bin/myproject
-./myproject
-
-```
-
-
-## 🔧 Your build station looks like this:
-
-```
- myproject
- │
- ├── CMakeLists.txx
- ├── build
- ├── bin
- │     └── myproject
- ├── include
- │     └── gpiodWrap.hpp
- └── src
-        └── myproject.cpp
-
-```
-
-## 🔧 Your project CMakeLists.txt:
-
-```
-
-set(SOURCE_NAME myproject)
-
-cmake_minimum_required(VERSION 3.16)
-project(${SOURCE_NAME} VERSION 1.0 LANGUAGES CXX)
-
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-include_directories(${PROJECT_SOURCE_DIR}/include)
-
-add_executable(${SOURCE_NAME}
-    src/${SOURCE_NAME}.cpp
-)
-
-target_link_libraries(${SOURCE_NAME}
-    gpiod
-)
-
-set_target_properties(${SOURCE_NAME} PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY
-    ${PROJECT_SOURCE_DIR}/bin/${SOURCE_NAME}
-)
-
-```
-
-## or quickly
-(The files to be compiled are located in one directory!)
-```bash
- g++ myproject.cpp -o myproject -lgpiod
-```
----
-
-## 🛠️ Projekt 
-Here's another nice example from a different project where I'm using gpiodWrap.
-
-```cpp
-
-#include <chrono>
-
-#include "gpiodWrap.hpp"
-
-gpiodWrap gpio;
-
-constexpr int errorLED = 18;
-
-void delay(unsigned long ms) {
-    std::this_thread::sleep_for(std::chrono::milliseconds(ms));
-}
-
-unsigned long millis() {
-    using namespace std::chrono;
-    static const auto start = steady_clock::now();
-    return duration_cast<milliseconds>(steady_clock::now() - start).count();
-}
-
-void errReport(unsigned long interval = 500) {
-
-    static unsigned long last = 0;
-    static bool state = true;
-       
-    if (millis() - last >= interval) {
-        last = millis();   
-        state = !state;
-        gpiodwrap::gpio.setPin(faultLED, state ? HIGH : LOW);
-    }    
-}
-
-int main() {
-
-    using namespace gpiodwrap;
-    gpio.configurePin(errorLED, Output);
-    gpio.setPin(errorLED, LOW);
-
-    bool syserror = true;
-
-    while(true) {
-
-        if (syserror) errReport(300);
-
-        delay(20); 
-    }
-}
-
-```
----
-
-
-## 🚨 Hardware Safety & Signal Handling (Safe-by-Default)
-
-Uncontrolled program termination (e.g., via `Ctrl + C` / `SIGINT or SIGTERM`) can be hazardous in hardware control applications if outputs connected to motors, relays, or heating elements remain active in an undefined state.
-
-`gpiodWrap` addresses this by adhering to the **Safe-by-Default** principle:
-
-* **Automatic Fail-Safe:**
-
-    Upon receiving `SIGINT or SIGTERM`, all active output pins are automatically reverted to a safe, high-impedance input state (`INPUT`) before the GPIO chip is released.
-
-* **Decoupled Watchdog Thread:**
-
-    The POSIX signal handler exclusively modifies atomic flags (100% `async-signal-safe`). Hardware cleanup is executed asynchronously in a separate watchdog thread—completely free from C library locks or deadlock risks.
-
-* **Optional Compile-Time Disabling:**
-
-     If your application logic manages signal handling independently, the built-in signal mechanism can be disabled entirely with zero runtime overhead:
-
-1. In C++ Source Code:
-```
-#define GPIODWRAP_NO_SIGNALS
-#include "gpiodWrap.hpp"
-```
-
-2. Via CMake:
-```
-# old school
-mkdir -p build && cd build
-cmake .. -DGPIODWRAP_DISABLE_SIGNALS=ON
-make or make -j4
-
-# Directly in the project directory:
-cmake -B build -DGPIODWRAP_DISABLE_SIGNALS=ON
-cmake --build build
-```
-
-3. Direct GCC/Clang Invocation:
-```
-g++ -std=c++17 -DGPIODWRAP_NO_SIGNALS main.cpp -o app -lgpiod
-```
+* **Flexibility via Dual Licensing:**
+  Because full copyright remains with the author, legitimate commercial partners can still request an individual proprietary license (dual licensing) when needed a proven model used by major open-source projects such as Qt and My
+  SQL.
 
 ---
-
-
-## 📄 License
-
-Copyright (C) 2026 Raspino-Projekt <dev@raspino.org>  
-GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007  
-You are free to use, modify, and distribute this project under the terms of the GPLv3.
-
----
-
 
 ## 🤝 Contributions
 
@@ -538,5 +141,8 @@ Feel free to fork, enhance, or suggest features.
 
 ---
 
+⭐ If this wrapper helps your project consider starring it on GitHub!
 
-⭐ If this wrapper helps your project — consider starring it on GitHub!
+Copyright (C) 2025-2026 Raspino Projekt <dev@raspino.org>
+
+*Raspberry Pi is a trademark of the Raspberry Pi Foundation. Arduino is a trademark of Arduino AG. This project is an independent open-source development and is not affiliated with, endorsed, or sponsored by the Raspberry Pi Foundation or Arduino AG.*
