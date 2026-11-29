@@ -116,7 +116,7 @@ The complete API reference, parameter tables, and code examples are available in
 ---
 
 ## 📄 License: GNU GPLv3
-gpiodWrapV1 is 100% free and open-source software. You are welcome to use, modify, and share it in your personal, educational, and open-source projects. Under the GPLv3, any distributed software that incorporates gpiodWrapV1 must also remain free and open-source under the same license keeping improvements open for the entire Raspberry Pi community.
+gpiodWrap is 100% free and open-source software. You are welcome to use, modify, and share it in your personal, educational, and open-source projects. Under the GPLv3, any distributed software that incorporates gpiodWrap must also remain free and open-source under the same license keeping improvements open for the entire Raspberry Pi community.
 
 ## What does GPLv3 actually mean and why was it chosen for this api & Raspino Initiative?
 
