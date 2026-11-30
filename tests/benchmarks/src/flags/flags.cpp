@@ -8,9 +8,9 @@
  *
  * - setWorker       [RUN, STOP, PAUSE]                  (PAUSE is required to apply IdleDuration)
  * - setRunMode      [LOOP, SEQUENCE]
- * - setUnitMode     [UNIT_MILLIS, UNIT_MICROS]
+ * - setUnitMode     [MILLIS, MICROS]
  * - setInvertMode   [DIRECT, INVERT]
- * - setIdleUnit     [IDLE_MILLIS, IDLE_MICROS]
+ * - setIdleUnit     [MILLIS, MICROS]
  * - setSpinMode     [OFF, YIELD, NOP, BUSY]
  * - setSpinLatency  [BALANCED, INSANE, REALTIME]        (BALANCED recommended; REALTIME requires PREEMPT_RT patch)
  * - setSpinPriority [NONE, LOW, MEDIUM, HIGH, MAX]      (Priorities: 10, 50, 80, 99. WARNING: MAX can freeze the system)
@@ -31,9 +31,9 @@
  *   gpiodWrap::PinFlags flags;
  *   flags.setWorker(gpiodWrap::PinFlags::RUN);
  *   flags.setRunMode(gpiodWrap::PinFlags::SEQUENCE);
- *   flags.setUnitMode(gpiodWrap::PinFlags::UNIT_MILLIS);
+ *   flags.setUnitMode(gpiodWrap::PinFlags::MILLIS);
  *   flags.setInvertMode(gpiodWrap::PinFlags::DIRECT);
- *   flags.setIdleUnit(gpiodWrap::PinFlags::IDLE_MILLIS);
+ *   flags.setIdleUnit(gpiodWrap::PinFlags::MILLIS);
  *   flags.setSpinMode(gpiodWrap::PinFlags::OFF);
  *   flags.setSpinLatency(gpiodWrap::PinFlags::BALANCED);
  *   flags.setSpinPriority(gpiodWrap::PinFlags::NONE);
@@ -43,26 +43,20 @@
  *   gpio.pwmPin(linenum, flags);
  */
 
-
-
-
-
-
-
 #include <chrono>
 #include <thread>
 #include <iostream>
 
-#include "gpiodWrap.hpp"
+#include "gpiodWrapV1.hpp"
 
-gpiodWrap gpio;
+gpiodWrapV1 gpio;
 
 constexpr int pin = 17;
 
 
 int main() {
 
-    using namespace gpiodwrap;
+    using namespace gpiodwrapv1;
 
     gpio.configurePin(pin, OUTPUT);
 
@@ -103,9 +97,9 @@ int main() {
     // Sets each parameter individually on the gpio instance for a specific pin.
     gpio.setWorker(pin, PinFlags::RUN);
     gpio.setRunMode(pin, PinFlags::LOOP);
-    gpio.setUnitMode(pin, PinFlags::UNIT_MILLIS);
+    gpio.setUnitMode(pin, PinFlags::MILLIS);
     gpio.setInvertMode(pin, PinFlags::DIRECT);
-    gpio.setIdleUnit(pin, PinFlags::IDLE_MILLIS);
+    gpio.setIdleUnit(pin, PinFlags::MILLIS);
     gpio.setSpinMode(pin, PinFlags::OFF);
     gpio.setSpinLatency(pin, PinFlags::BALANCED);
     gpio.setSpinPriority(pin, PinFlags::NONE);
@@ -114,4 +108,3 @@ int main() {
 
 
 }
-
