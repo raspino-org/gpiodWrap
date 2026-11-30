@@ -44,10 +44,10 @@ int main () {
 
     gpio.configurePin(oszi_pin, OUTPUT);
 
-    std::cout << "Worker is running loop in one of interval 1200ms for 2 seconds\n";
+    std::cout << "Worker is running loop in one of interval 1200ms for 3 seconds\n";
     gpio.pulsePin(oszi_pin, 1200, 1200);
 
-    std::this_thread::sleep_for(std::chrono::seconds(2));
+    std::this_thread::sleep_for(std::chrono::seconds(3));
 
     std::cout << "Worker runs through sequence.\n";
     gpio.setRunMode(oszi_pin, PinFlags::SEQUENCE);
@@ -62,10 +62,8 @@ int main () {
         interval -= 100;
         counter++;
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+        std::this_thread::sleep_for(std::chrono::milliseconds(3000));
 
         if (interval < 100) break;
     }
-
-    while (true) { std::this_thread::sleep_for(std::chrono::milliseconds(100)); }
 }
