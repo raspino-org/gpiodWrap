@@ -966,15 +966,6 @@ private:
     };
 
 
-    struct InderruptLineData {
-        uint8_t pin;
-        PinEdgeLevel edge_level;
-        uint64_t timestamp{0};
-        std::atomic<bool> state;
-        std::function<void(int, PinEdgeLevel, uint64_t)> callback;
-    };
-
-
     struct UnpackedFlags {
         uint32_t raw{0};
 
