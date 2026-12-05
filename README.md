@@ -8,7 +8,7 @@
 
 ##### Now also available for libgpiod-V1 (v1.6.x) <a href="https://github.com/raspino-org/gpiodWrapV1">gpiodWrapV1</a>
 ---
-`gpiodWrap` is a header-only C++17 wrapper built on top of Linux `libgpiod` (v2) and part of the **[Raspino Initiative](https:www.//raspino.org)** (External link). It replaces the complexity of raw kernel character device APIs with clean, Arduino inspired functions while offering multi threaded pulse generation, software PWM, hardware edge interrupts, and oscilloscope calibrated jitter compensation.
+`gpiodWrap` is a header-only C++17 wrapper built on top of Linux `libgpiod` (v2) and part of the **[Raspino Initiative](https://www.raspino.org)** (External link). It replaces the complexity of raw kernel character device APIs with clean, Arduino inspired functions while offering multi threaded pulse generation, software PWM, hardware edge interrupts, and oscilloscope calibrated jitter compensation.
 
 📖 **[Read the Full HTML Documentation](https://www.raspino.org/projects/gpiodwrap/index.php)**  (External link) *(or open `docs/...`)*  
 
