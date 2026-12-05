@@ -113,24 +113,6 @@ The complete API reference, parameter tables, and code examples are available in
 6. **[CycleCount](docs/api.md#6-cycle-counters--live-runtime-control-pinflags)** - `setCycleCount` `getCycleCount` Sets the number of execution cycles (`0` = infinite) for all worker types per line.
 7. **[JitterOffset](docs/pinflags.md#7-idle-duration--jitter-offset-setidleduration-setjitteroffset)** - Compensates kernel wakeup latency in microsecond mode (`0` to `140 µs` in `20 µs` steps).
 8. **[Return & Error Codes](docs/api.md#8-return--error-codes).** - Readable terminal output of API error codes.
----
-
-## 📄 License: GNU GPLv3
-gpiodWrap is 100% free and open-source software. You are welcome to use, modify, and share it in your personal, educational, and open-source projects. Under the GPLv3, any distributed software that incorporates gpiodWrap must also remain free and open-source under the same license keeping improvements open for the entire Raspberry Pi community.
-
-## What does GPLv3 actually mean and why was it chosen for this api & Raspino Initiative?
-
-#### Protection Against Exploitation & Fairness for the Community
-
-* **Protection Against "OneWay Commercialization":**
-  Under permissive licenses like MIT or Apache 2.0, any vendor can take open-source code, embed it into a proprietary commercial product, sell it for profit, and never contribute a single improvement back to the community.
-
-* **Fairness Through Copyleft:**
-  With **GPLv3**, every **maker**, **student**, **hobbyist**, and **open-source project** is completely free to use, modify, and share these sources at zero cost. However, anyone who integrates this code into distributed software must also release their software under the GPLv3, ensuring that enhancements remain open for the entire **community**.
-
-* **Flexibility via Dual Licensing:**
-  Because full copyright remains with the author, legitimate commercial partners can still request an individual proprietary license (dual licensing) when needed a proven model used by major open-source projects such as Qt and My
-  SQL.
 
 ---
 
