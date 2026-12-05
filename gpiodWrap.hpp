@@ -2001,10 +2001,10 @@ namespace gpiodwrap {
     constexpr auto OFFSET_NONE     = gpiodWrap::PinFlags::OFFSET_NONE;
     constexpr auto OFFSET_20       = gpiodWrap::PinFlags::OFFSET_20;
     constexpr auto OFFSET_40       = gpiodWrap::PinFlags::OFFSET_40;
-    constexpr auto OFFSET_60       = gpiodWrap::PinFlags::OFFSET_60;   //  Pi4 & 5, CM4 & 5, Pi400 & 500
-    constexpr auto OFFSET_80       = gpiodWrap::PinFlags::OFFSET_80;   //  Pi3, CM3
-    constexpr auto OFFSET_100      = gpiodWrap::PinFlags::OFFSET_100;  //  Pi2, CM2, ZERO2
-    constexpr auto OFFSET_120      = gpiodWrap::PinFlags::OFFSET_120;  //  Pi1, CM1, ZERO1
+    constexpr auto OFFSET_60       = gpiodWrap::PinFlags::OFFSET_60;
+    constexpr auto OFFSET_80       = gpiodWrap::PinFlags::OFFSET_80;
+    constexpr auto OFFSET_100      = gpiodWrap::PinFlags::OFFSET_100;
+    constexpr auto OFFSET_120      = gpiodWrap::PinFlags::OFFSET_120;
     constexpr auto OFFSET_140      = gpiodWrap::PinFlags::OFFSET_140;
 
 } //namespace gpiodwrap
