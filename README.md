@@ -107,7 +107,7 @@ g++ -std=c++17 -O2 main.cpp -o app -lgpiod -pthread
 The complete API reference, parameter tables, and code examples are available in the [`docs/`](docs/) directory:
 
 1. **[Overview & Architecture](docs/api.md)** - Namespace design, BCM numbering, and module overview.
-2. **[Quick Start & Basic I/O](docs/api.md#1-chip-initialization--lifecycle)** - `openChip`, `closeChip`, Watchdog/Signal handling, `PinConfig`, `setPin`, `getPin`, `getPinChange`.
+2. **[Quick Start & Basic I/O](docs/api.md#1-chip-initialization--lifecycle)** - `openChip`, `closeChip`, `PinConfig`, `setPin`, `getPin`, `getPinChange`.
 3. **[Pulse & Software PWM](docs/api.md#4-asynchronous-pulse--software-pwm)** - `pulsePin`, `pwmPin`, command queues (`LOOP` vs. `SEQUENCE`), and `setCycleCount`.
 4. **[Asynchronous Interrupts](docs/api.md#5-asynchronous-edge-interrupts)** - `interruptPin`, lambda callbacks, kernel debouncing, and clock sources.
 5. **[PinFlags & Real-Time Tuning](docs/pinflags.md)** - All 3 configuration styles, spin modes, thread priorities, and Raspberry Pi jitter offset table.
