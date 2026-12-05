@@ -1,7 +1,8 @@
 <div align="center">
   <img src="/resources/images/logo/gw.png" alt="gpiodWrap Logo" width="260">
   <br><br>
-  Modern C++ on the Raspberry Pi, as easy as Arduino. Engineered for real-time determinism—designed to make GPIO access on Linux and Raspberry Pi simple, readable, and intuitive.  
+  Modern C++ on the Raspberry Pi, as easy as Arduino. 
+  <br>Engineered for real-time determinism designed to make GPIO access on Linux and Raspberry Pi simple, readable, and intuitive.  
 </div>
 <br>
 <br>
