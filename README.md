@@ -117,6 +117,11 @@ The complete API reference, parameter tables, and code examples are available in
 
 ---
 
+## 📄 License: MIT
+
+You are free to use, modify, and distribute this project.  
+
+---
 ## 🤝 Contributions
 
 Pull requests and improvements are welcome.  
