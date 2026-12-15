@@ -7,7 +7,7 @@ All notable changes to **gpiodWrap** will be documented in this file.
 
 ## [2.0.1] - 2026-12-15
 
-> **License Change:** Switched to the **MIT**.
+> **License Change:** Switched to **MIT**.
 
 ### Added
 - **Dynamic Line Reconfiguration:**
