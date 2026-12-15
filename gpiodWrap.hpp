@@ -10,7 +10,7 @@
  *
  * @author Kay Donau
  * @gpiodWrap
- * @version 2.2.0
+ * @version 2.2.0-unstable
  * @date 2026-12-15
  *
  * @github https://github.com/raspino-org/gpiodWrap
