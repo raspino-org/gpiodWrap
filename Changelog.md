@@ -5,6 +5,23 @@ All notable changes to **gpiodWrap** will be documented in this file.
 
 ---
 
+## [2.0.1] - 2026-12-15
+
+> **License Change:** Switched to the **MIT**.
+
+### Added
+- **Dynamic Line Reconfiguration:**
+  - `reconfigurePin()`: Stops active workers on a pin, releases any existing line request, and re-requests the line with updated `PinConfig`, `InputMode`, or `OutputMode` settings while preserving the previous consumer label when omitted.
+- **Runtime Interrupt Control Overload:**
+  - `interruptPin(pin, const PinFlags&)`: Updates runtime worker control flags (`RUN`, `PAUSE`, `STOP`, idle duration, run mode, and spin priority) without restarting or re-registering the callback.
+
+### Fixed
+- **C++17 Overload Resolution in `interruptPin()`:** Constrained the callback template via `std::enable_if_t` so passing non-`const` `PinFlags` selects the `const PinFlags&` overload instead of triggering the callback `static_assert`, aligned the `(int, uint64_t)` callback check, and updated the fallback `static_assert` message to English.
+- **Consumer Lifetime & Initial Output Level in `lineRequest()`:** Stored the consumer label safely per line in `StaticLineData` and applied `initial_val` when requesting output lines.
+- **Interrupt Event Draining in `interruptWorker()`:** Added a null check on the line request before buffer allocation and drained stale kernel edge events via a shared helper before signaling `ready`, after both timed and untimed `PAUSE` intervals (via `was_paused`), and on worker exit.
+
+---
+
 ## [2.0.0] - 2026-11-29
 
 > **License Change:** Switched to the **GNU General Public License v3.0 (GPLv3)**.
@@ -31,7 +48,7 @@ All notable changes to **gpiodWrap** will be documented in this file.
 ### Added
 - **`pulsePin()`:** Asynchronous, lock-free pulse generator supporting both direct duration parameters (`high_duration`, `low_duration`) and live `PinFlags` control.
 - **`pwmPin()`:** Microsecond-precision software PWM generator (`duty_cycle`, `frequency_hz`) backed by the unified `dynamicWorker` engine with live parameter and flag updates.
-- **`interruptPin()`:** Unified asynchronous edge-interrupt listener supporting flexible callbacks (`void()`, `void(int)`, `void(int, PinEdgeLevel)`, `void(int, PinEdgeLevel, uint64_t)`), selectable timestamp units (`NANOS`, `MICROS`, `MILLIS`), one-shot mode (`SEQUENCE`), and cooldown pauses via `PinFlags`.
+- **`interruptPin()`:** Unified asynchronous edge-interrupt listener supporting flexible callbacks (`void()`, `void(int)`, `void(int, PinEdgeLevel)`, `void(int, uint64_t)`, `void(int, PinEdgeLevel, uint64_t)`), selectable timestamp units (`NANOS`, `MICROS`, `MILLIS`), one-shot mode (`SEQUENCE`), and cooldown pauses via `PinFlags`.
 - **`getPinChange()`:** Monitors a GPIO pin for a specific level transition via polling.
 - **`getChipInfo()`:** Retrieves metadata (name, label, line count) for the active GPIO chip.
 - **`resetPin()`:** Safely stops active worker threads on a line and resets the pin to a defined logic level.
@@ -42,13 +59,14 @@ All notable changes to **gpiodWrap** will be documented in this file.
 - **`configurePin()`:** Redesigned around `InputMode`, `OutputMode`, `PinEdge`, and `PinConfig` with integrated kernel/hardware debouncing.
 
 ### Fixed
-- **`findChip()`:** An edge case regarding chip detection has been resolved for various Raspberry Pi board revisions, with optimizations implemented for compatible OS and kernel versions..
+- **`findChip()`:** An edge case regarding chip detection has been resolved for various Raspberry Pi board revisions, with optimizations implemented for compatible OS and kernel versions.
 
 ### Removed
 - **`getDebouncedEventLocked()`:** Replaced by native kernel/hardware debouncing and the new `interruptWorker`.
 - **`blinkPin()`:** Superseded by the far more flexible `pulsePin()` and `pwmPin()` engines.
 - **`bindInterrupt()` / `watchInterrupt()` / `unbindInterrupt()`:** Consolidated into the streamlined `configurePin()` + `interruptPin()` + `resetPin()`/`releasePin()` workflow.
 - **`All errors & debug methods`:** Replacement `getDebugMsg()`.
+
 ---
 
 ## [1.2.2] - 2026-10-01
@@ -127,13 +145,11 @@ All notable changes to **gpiodWrap** will be documented in this file.
 
 ## [1.1.0] - 2026-09-07
 
-
 ### Added
-
-- **`openChip(): Initializes the GPIO chip automatically if no chip index is specified.
-- **`findChip(): Automatically detects the appropriate GPIO chip path across Raspberry Pi 1–5 boards by matching chip labels (pinctrl-rp1, rp1-gpio, pinctrl-bcm2712, pinctrl-bcm2835).
-- **`Flexible Chip Selection: Retained explicit chip selection via the constructor while adding runtime initialization through openChip().
-- **`closeChip(): Safely stops all active threads and releases chip resources at runtime.
+- **`openChip()`:** Initializes the GPIO chip automatically if no chip index is specified.
+- **`findChip()`:** Automatically detects the appropriate GPIO chip path across Raspberry Pi 1–5 boards by matching chip labels (`pinctrl-rp1`, `rp1-gpio`, `pinctrl-bcm2712`, `pinctrl-bcm2835`).
+- **`Flexible Chip Selection`:** Retained explicit chip selection via the constructor while adding runtime initialization through `openChip()`.
+- **`closeChip()`:** Safely stops all active threads and releases chip resources at runtime.
 
 ---
 
@@ -143,20 +159,17 @@ Complete Rewrite: Ground-up refactoring built on the libgpiod 2.x C API.
 Renamed main class from gpiodWrapper to gpiodWrap.
 
 ### Added
-
-- **`API Shortcuts (namespace gpiodwrap): Global aliases (INPUT, OUTPUT, PULLUP, HIGH, LOW, RISING, FALLING, etc.) for clean, Arduino-like syntax without macro collisions.
-- **`debouncePin(): Built-in software debouncing helper for buttons, reed switches, and mechanical sensors.
-- **`Thread Safety: Full synchronization of class resources via std::mutex and std::atomic.
+- **`API Shortcuts (namespace gpiodwrap)`:** Global aliases (`INPUT`, `OUTPUT`, `PULLUP`, `HIGH`, `LOW`, `RISING`, `FALLING`, etc.) for clean, Arduino-like syntax without macro collisions.
+- **`debouncePin()`:** Built-in software debouncing helper for buttons, reed switches, and mechanical sensors.
+- **`Thread Safety`:** Full synchronization of class resources via `std::mutex` and `std::atomic`.
 
 ### Changed
-
 - Scoped Enums: Moved Direction, PinValue, and Edge into gpiodWrap as strongly typed enum class definitions.
-- libgpiod 2.x Compliance: Updated all event types to official libgpiod 2.x nomenclature (e.g., GPIOD_LINE_EDGE_RISING).
+- libgpiod 2.x Compliance: Updated all event types to official libgpiod 2.x nomenclature (e.g., `GPIOD_LINE_EDGE_RISING`).
 
 ### Fixed
-
-- Interrupt Self-Stop Deadlock: stopPinThread() checks std::this_thread::get_id() to prevent deadlocks if a callback stops or reconfigures its own thread.
-- Event Buffer Reuse: Allocated gpiod_edge_event_buffer once per event loop instead of per iteration, preventing heap fragmentation and memory leaks.
+- Interrupt Self-Stop Deadlock: `stopPinThread()` checks `std::this_thread::get_id()` to prevent deadlocks if a callback stops or reconfigures its own thread.
+- Event Buffer Reuse: Allocated `gpiod_edge_event_buffer` once per event loop instead of per iteration, preventing heap fragmentation and memory leaks.
 - Data Races: Secured thread handle lifecycle and edge event cleanup.
 
 ---
@@ -164,5 +177,4 @@ Renamed main class from gpiodWrapper to gpiodWrap.
 ## [0.1.1] - 2026-01-16
 
 ### Fixed
-
-- Corrected GPIOD_LINE_BIAS_DISABLE constant mapping.
+- Corrected `GPIOD_LINE_BIAS_DISABLE` constant mapping.
