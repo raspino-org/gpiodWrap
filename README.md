@@ -6,8 +6,10 @@
 <br>
 <br>
 
-##### Now also available for libgpiod-V1 (v1.6.x) <a href="https://github.com/raspino-org/gpiodWrapV1">gpioWrapV1</a>
+##### Now also available for libgpiod-V1 (v1.6.x) <a href="https://github.com/raspino-org/gpiodWrapV1">gpioWrapV1</a>  
+
 ---
+
 `gpiodWrap` is a header-only C++17 wrapper built on top of Linux `libgpiod` (v2) and part of the **[Raspino Initiative](https://raspino.org)** (External link). It replaces the complexity of raw kernel character device APIs with clean, Arduino inspired functions while offering multi threaded pulse generation, software PWM, hardware edge interrupts, and oscilloscope calibrated jitter compensation.
 
 📖 **[Read the Full HTML Documentation](https://raspino.org/projects/gpiodwrap/index.php)**  (External link) *(or open `docs/...`)*  
@@ -16,28 +18,18 @@
 
 ---
 
-## ✨ Highlights
-
-* **Arduino-Style Simplicity:** Familiar, readable calls (`configurePin`, `setPin`, `getPin`, `pulsePin`, `pwmPin`, `interruptPin`) with sensible defaults.
-* **Header-Only & Lightweight:** No heavy external frameworks just include `gpiodWrap.hpp`.
-* **Non-Blocking Background Workers:** Dedicated per pin worker threads handle pulse queues, software PWM, and asynchronous edge interrupts without blocking `main()`.
-* **Real-Time Fine-Tuning (`PinFlags`):** Control spin wait strategies (`OFF`, `YIELD`, `NOP`, `BUSY`), Linux real time thread priorities (`SCHED_FIFO`), and board specific jitter offsets measured with a Rigol oscilloscope.
-* **Safe-Signal & Watchdog-Handling:** Builtin lock-free POSIX signal handling (`SIGINT` / `SIGTERM`) ensures worker threads stop and GPIO lines return to a safe state on exit.
-
----
-
 ## 🚀 Quick Start: Button & LED
 
 ```cpp
 #include "gpiodWrap.hpp"
 
-gpiodWrap gpio; // Chip auto detection active
+gpiodWrap gpio;
 
 constexpr int button = 27;
 constexpr int led    = 17;
 
 int main() {
-    // Recommended: import convenience aliases inside local function scope
+
     using namespace gpiodwrap;
 
     gpio.configurePin(button, PULLUP);
@@ -52,7 +44,6 @@ int main() {
     }
 }
 ```
-**Important Note:** All public functions expect the **BCM GPIO line number** (e.g., `17` for GPIO17).
 
 ---
 
@@ -115,22 +106,9 @@ The complete API reference, parameter tables, and code examples are available in
 8. **[Return & Error Codes](docs/api.md#8-return--error-codes).** - Readable terminal output of API error codes.
 ---
 
-## 📄 License: GNU GPLv3
-gpiodWrapV1 is 100% free and open-source software. You are welcome to use, modify, and share it in your personal, educational, and open-source projects. Under the GPLv3, any distributed software that incorporates gpiodWrapV1 must also remain free and open-source under the same license keeping improvements open for the entire Raspberry Pi community.
+## 📄 License: MIT
 
-## What does GPLv3 actually mean and why was it chosen for this api & Raspino Initiative?
-
-#### Protection Against Exploitation & Fairness for the Community
-
-* **Protection Against "OneWay Commercialization":**
-  Under permissive licenses like MIT or Apache 2.0, any vendor can take open-source code, embed it into a proprietary commercial product, sell it for profit, and never contribute a single improvement back to the community.
-
-* **Fairness Through Copyleft:**
-  With **GPLv3**, every **maker**, **student**, **hobbyist**, and **open-source project** is completely free to use, modify, and share these sources at zero cost. However, anyone who integrates this code into distributed software must also release their software under the GPLv3, ensuring that enhancements remain open for the entire **community**.
-
-* **Flexibility via Dual Licensing:**
-  Because full copyright remains with the author, legitimate commercial partners can still request an individual proprietary license (dual licensing) when needed a proven model used by major open-source projects such as Qt and My
-  SQL.
+You are free to use, modify, and distribute this project.  
 
 ---
 
