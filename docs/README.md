@@ -2,3 +2,4 @@
 
 - [API Reference](api.md)
 - [PinFlags](pinflags.md)
+- [Debounce](debouncing.md)

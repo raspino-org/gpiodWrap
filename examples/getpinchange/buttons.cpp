@@ -39,17 +39,13 @@ int main() {
 
     gpio.configurePin(button_1, PULLUP, 40);
     gpio.configurePin(button_2, PULLUP, 40);
-    int state = gpio.configurePin(button_3, PULLUP, 40);
-
-gpio.getDebugMsg(state);
+    gpio.configurePin(button_3, PULLUP, 40);
+    
     while (true) {
-
 
         if (gpio.getPinChange(button_1) == LOW) {
             std::cout << "Button 1 pressed\n";
-        }else if(gpio.getPinChange(button_1) == ERROR ) {
-         std::cerr << "error";
-}
+        }
 
         if (gpio.getPinChange(button_2) == LOW) {
             std::cout << "Button 2 pressed\n";

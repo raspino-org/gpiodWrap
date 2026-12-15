@@ -44,7 +44,7 @@ int main() {
     using namespace gpiodwrap;
 
     PinFlags flags;
-        flags.setUnitMode(PinFlags::UNIT_MICROS);
+        flags.setUnitMode(PinFlags::MICROS);
         flags.setSpinMode(PinFlags::BUSY);
      
     for(int i=14; i<19; i++) {

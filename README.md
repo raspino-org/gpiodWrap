@@ -1,20 +1,29 @@
 <div align="center">
   <img src="/resources/images/logo/gw.png" alt="gpiodWrap Logo" width="260">
   <br><br>
-  Modern C++ on the Raspberry Pi, as easy as Arduino. Engineered for real-time determinism—designed to make GPIO access on Linux and Raspberry Pi simple, readable, and intuitive.  
+  Modern C++ on the Raspberry Pi, as easy as Arduino. 
+  <br>Engineered for real-time determinism designed to make GPIO access on Linux and Raspberry Pi simple, readable, and intuitive.  
 </div>
 <br>
 <br>
 
-##### Now also available for libgpiod-V1 (v1.6.x) <a href="https://github.com/raspino-org/gpiodWrapV1">gpioWrapV1</a>  
+##### Now also available for libgpiod-V1 (v1.6.x) <a href="https://github.com/raspino-org/gpiodWrapV1">gpiodWrapV1</a>
+---
+`gpiodWrap` is a header-only C++17 wrapper built on top of Linux `libgpiod` (v2) and part of the **[Raspino Initiative](https://www.raspino.org)** (External link). It replaces the complexity of raw kernel character device APIs with clean, Arduino inspired functions while offering multi threaded pulse generation, software PWM, hardware edge interrupts, and oscilloscope calibrated jitter compensation.
+
+📖 **[Read the Full HTML Documentation](https://www.raspino.org/projects/gpiodwrap/index.php)**  (External link) *(or open `docs/...`)*  
+
+📊 **[Explore benchmarks & measurement results](https://www.raspino.org/projects/gpiodwrap/benchmarks.php))**  (External link)  
 
 ---
 
-`gpiodWrap` is a header-only C++17 wrapper built on top of Linux `libgpiod` (v2) and part of the **[Raspino Initiative](https://raspino.org)** (External link). It replaces the complexity of raw kernel character device APIs with clean, Arduino inspired functions while offering multi threaded pulse generation, software PWM, hardware edge interrupts, and oscilloscope calibrated jitter compensation.
+## ✨ Highlights
 
-📖 **[Read the Full HTML Documentation](https://raspino.org/projects/gpiodwrap/index.php)**  (External link) *(or open `docs/...`)*  
-
-📊 **[Explore benchmarks & measurement results](https://www.raspino.org/projects/gpiodwrap/benchmarks.php))**  (External link)  
+* **Arduino-Style Simplicity:** Familiar, readable calls (`configurePin`, `setPin`, `getPin`, `pulsePin`, `pwmPin`, `interruptPin`) with sensible defaults.
+* **Header-Only & Lightweight:** No heavy external frameworks just include `gpiodWrap.hpp`.
+* **Non-Blocking Background Workers:** Dedicated per pin worker threads handle pulse queues, software PWM, and asynchronous edge interrupts without blocking `main()`.
+* **Real-Time Fine-Tuning (`PinFlags`):** Control spin wait strategies (`OFF`, `YIELD`, `NOP`, `BUSY`), Linux real time thread priorities (`SCHED_FIFO`), and board specific jitter offsets measured with a Rigol oscilloscope.
+* **Safe-Signal & Watchdog-Handling:** Builtin lock-free POSIX signal handling (`SIGINT` / `SIGTERM`) ensures worker threads stop and GPIO lines return to a safe state on exit.
 
 ---
 
@@ -23,13 +32,13 @@
 ```cpp
 #include "gpiodWrap.hpp"
 
-gpiodWrap gpio;
+gpiodWrap gpio; // Chip auto detection active
 
 constexpr int button = 27;
 constexpr int led    = 17;
 
 int main() {
-
+    // Recommended: import convenience aliases inside local function scope
     using namespace gpiodwrap;
 
     gpio.configurePin(button, PULLUP);
@@ -44,6 +53,7 @@ int main() {
     }
 }
 ```
+**Important Note:** All public functions expect the **BCM GPIO line number** (e.g., `17` for GPIO17).
 
 ---
 
@@ -97,30 +107,35 @@ g++ -std=c++17 -O2 main.cpp -o app -lgpiod -pthread
 The complete API reference, parameter tables, and code examples are available in the [`docs/`](docs/) directory:
 
 1. **[Overview & Architecture](docs/api.md)** - Namespace design, BCM numbering, and module overview.
-2. **[Quick Start & Basic I/O](docs/api.md#1-chip-initialization--lifecycle)** - `openChip`, `closeChip`, Watchdog/Signal handling, `PinConfig`, `setPin`, `getPin`, `getPinChange`.
+2. **[Quick Start & Basic I/O](docs/api.md#1-chip-initialization--lifecycle)** - `openChip`, `closeChip`, `PinConfig`, `setPin`, `getPin`, `getPinChange`.
 3. **[Pulse & Software PWM](docs/api.md#4-asynchronous-pulse--software-pwm)** - `pulsePin`, `pwmPin`, command queues (`LOOP` vs. `SEQUENCE`), and `setCycleCount`.
 4. **[Asynchronous Interrupts](docs/api.md#5-asynchronous-edge-interrupts)** - `interruptPin`, lambda callbacks, kernel debouncing, and clock sources.
 5. **[PinFlags & Real-Time Tuning](docs/pinflags.md)** - All 3 configuration styles, spin modes, thread priorities, and Raspberry Pi jitter offset table.
 6. **[CycleCount](docs/api.md#6-cycle-counters--live-runtime-control-pinflags)** - `setCycleCount` `getCycleCount` Sets the number of execution cycles (`0` = infinite) for all worker types per line.
 7. **[JitterOffset](docs/pinflags.md#7-idle-duration--jitter-offset-setidleduration-setjitteroffset)** - Compensates kernel wakeup latency in microsecond mode (`0` to `140 µs` in `20 µs` steps).
 8. **[Return & Error Codes](docs/api.md#8-return--error-codes).** - Readable terminal output of API error codes.
----
-
-## 📄 License: MIT
-
-You are free to use, modify, and distribute this project.  
 
 ---
 
 ## 🤝 Contributions
 
 Pull requests and improvements are welcome.  
-Feel free to fork, enhance, or suggest features.
+Feel free to fork, enhance, or suggest features.  
+
+
+⭐ If this wrapper helps your project consider starring it on GitHub!  
+
+---
+  
+## 📄 License: MIT
+
+You are free to use, modify, and distribute this project.  
 
 ---
 
-⭐ If this wrapper helps your project consider starring it on GitHub!
+### ⚖️ Legal & Disclaimer
 
-Copyright (C) 2025-2026 Raspino Projekt <dev@raspino.org>
+Copyright (C) 2025-2026 Raspino is a trademark of Raspino Projekt <dev@raspino.org>  
 
-*Raspberry Pi is a trademark of the Raspberry Pi Foundation. Arduino is a trademark of Arduino AG. This project is an independent open-source development and is not affiliated with, endorsed, or sponsored by the Raspberry Pi Foundation or Arduino AG.*
+
+*Raspino is an independent open-source project and is not affiliated with, sponsored, or endorsed by the Raspberry Pi Foundation or Arduino AG. All trademarks belong to their respective owners. Software is provided "as is" without warranty of any kind. More information at [www.raspino.org](https://www.raspino.org).*

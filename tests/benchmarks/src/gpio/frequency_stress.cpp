@@ -41,29 +41,23 @@ gpiodWrap gpio;
 constexpr int oszi_pin = 17;
 int interval = 1000;
 
-
 int main() {
 
     using namespace gpiodwrap;
 
-    int err = gpio.configurePin(oszi_pin, OUTPUT);
-if(err != 0) std::cout << err << " fehler config\n";
+    gpio.configurePin(oszi_pin, OUTPUT);
+
     PinFlags flags;
-    flags.setUnitMode(PinFlags::UNIT_MICROS);
+    flags.setUnitMode(PinFlags::MICROS);
     flags.setSpinMode(PinFlags::BUSY);
     flags.setSpinPriority(PinFlags::HIGH);
 
-    int test =gpio.pulsePin(oszi_pin, flags);
-if (test != 0) {
+    gpio.pulsePin(oszi_pin, flags);
 
-std::cout << "error\n";
-return -1;
-}
     for (int i = 0; i < 7; i++) {
 
-   
-    int test =gpio.pulsePin(oszi_pin, interval, interval);
-if (test != 0) std::cout << test << " error\n";
+        gpio.pulsePin(oszi_pin, interval, interval);
+
         float frequency = 1000.0 / (interval * 2); 
 
         std::cout << "Interval: " << interval << " us | " << frequency << " kHz\n";
