@@ -13,7 +13,7 @@
 
 📖 **[Read the Full HTML Documentation](https://www.raspino.org/projects/gpiodwrap/index.php)**  (External link) *(or open `docs/...`)*  
 
-📊 **[Explore benchmarks & measurement results](https://www.raspino.org/projects/gpiodwrap/benchmarks.php))**  (External link)  
+📊 **[Explore benchmarks & measurement results](https://www.raspino.org/projects/gpiodwrap/benchmarks.php)**  (External link)  
 
 ---
 
