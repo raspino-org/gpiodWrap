@@ -10,8 +10,8 @@
  *
  * @author Kay Donau
  * @gpiodWrap
- * @version 2.0.1-unstable
- * @date 2026-12-15
+ * @version 2.0.1
+ * @date 2026-12-16
  *
  * @github https://github.com/raspino-org/gpiodWrap
  *
@@ -210,12 +210,6 @@ public:
 
         openChip(chipNum);
 
-/*
-        PinFlags pwm_default = PinFlags().setUnitMode(PinFlags::MICROS);
-        for (uint8_t i=0; i<MaxLineEntries; ++i) {
-            pwm_flags[i].applyPacket(pwm_default);
-        }
-*/
     }
 
 
@@ -441,66 +435,6 @@ public:
         if (valid != 0) return valid;
         return lineRequest(pin, config);
 
-    }
-
-
-
-
-    int reconfigurePin(unsigned int pin, const PinConfig& config, PinValue initial_val = PinValue::LOW) {
-
-        const int8_t valid = validRequest(pin);
-        if (valid != 0) return valid;
-
-        PinConfig merged = config;
-        if (!merged.consumer || merged.consumer[0] == '\0') {
-            std::scoped_lock lock(static_line_data[pin].mtx);
-            merged.consumer = static_line_data[pin].consumer.c_str();
-        }
-
-        return lineRequest(pin, merged, initial_val);
-    }
-
-    int reconfigurePin(unsigned int pin,
-                       InputMode mode,
-                       uint16_t debounce = 0,
-                       PinPolarity polarity = PinPolarity::ACTIVE_HIGH,
-                       const char* consumer = nullptr)
-    {
-        PinConfig config;
-        config.input    = mode;
-        config.debounce = debounce;
-        config.polarity = polarity;
-        config.consumer = consumer;
-        return reconfigurePin(pin, config);
-    }
-
-    int reconfigurePin(unsigned int pin,
-                       OutputMode mode,
-                       PinPolarity polarity = PinPolarity::ACTIVE_HIGH,
-                       const char* consumer = nullptr,
-                       PinValue initial_val = PinValue::LOW)
-    {
-        PinConfig config;
-        config.output   = mode;
-        config.polarity = polarity;
-        config.consumer = consumer;
-        return reconfigurePin(pin, config, initial_val);
-    }
-
-    int reconfigurePin(unsigned int pin,
-                       InputMode mode,
-                       PinEdge edge,
-                       uint16_t debounce = 0,
-                       PinPolarity polarity = PinPolarity::ACTIVE_HIGH,
-                       const char* consumer = nullptr)
-    {
-        PinConfig config;
-        config.input    = mode;
-        config.edge     = edge;
-        config.debounce = debounce;
-        config.polarity = polarity;
-        config.consumer = consumer;
-        return reconfigurePin(pin, config);
     }
 
 
@@ -1352,140 +1286,6 @@ private:
         return 0;
     }
 
-    int lineRequest(uint8_t line, const PinConfig& config) {
-
-        int8_t valid = validRequest(line);
-        if (valid != 0) return valid;
-
-        stopWorkerThreads(line);
-
-        {
-            std::scoped_lock lock(static_line_data[line].mtx);
-            if (static_line_data[line].request != nullptr) {
-                gpiod_line_request_release(static_line_data[line].request);
-                static_line_data[line].request = nullptr;
-            }
-        }
-
-        gpiod_line_settings* settings = gpiod_line_settings_new();
-        if (!settings) return -20;
-
-        gpiod_line_config* lcfg = gpiod_line_config_new();
-        if (!lcfg) {
-            gpiod_line_settings_free(settings);
-            return -20;
-        }
-
-        unsigned int offset = line;
-
-        if (config.input != InputMode::AS_IS) {
-            gpiod_line_settings_set_direction(settings, GPIOD_LINE_DIRECTION_INPUT);
-            switch (config.input) {
-                case InputMode::INPUT:
-                case InputMode::BIAS_DISABLE:
-                    gpiod_line_settings_set_bias(settings, GPIOD_LINE_BIAS_DISABLED);
-                    break;
-                case InputMode::PULLUP:
-                    gpiod_line_settings_set_bias(settings, GPIOD_LINE_BIAS_PULL_UP);
-                    break;
-                case InputMode::PULLDOWN:
-                    gpiod_line_settings_set_bias(settings, GPIOD_LINE_BIAS_PULL_DOWN);
-                    break;
-                default: break;
-            }
-        }
-        else if (config.output != OutputMode::AS_IS) {
-            gpiod_line_settings_set_direction(settings, GPIOD_LINE_DIRECTION_OUTPUT);
-            switch (config.output) {
-                case OutputMode::OUTPUT:
-                case OutputMode::PUSH_PULL:
-                    gpiod_line_settings_set_drive(settings, GPIOD_LINE_DRIVE_PUSH_PULL);
-                    gpiod_line_settings_set_bias(settings, GPIOD_LINE_BIAS_DISABLED);
-                    break;
-                case OutputMode::OUTPUT_PULLUP:
-                    gpiod_line_settings_set_drive(settings, GPIOD_LINE_DRIVE_PUSH_PULL);
-                        gpiod_line_settings_set_bias(settings, GPIOD_LINE_BIAS_PULL_UP);
-                    break;
-                case OutputMode::OPEN_DRAIN:
-                    gpiod_line_settings_set_drive(settings, GPIOD_LINE_DRIVE_OPEN_DRAIN);
-                    break;
-                case OutputMode::OPEN_SOURCE:
-                    gpiod_line_settings_set_drive(settings, GPIOD_LINE_DRIVE_OPEN_SOURCE);
-                    break;
-                default: break;
-            }
-        }
-        else {
-            if (config.edge != PinEdge::EDGE_NONE || config.dir == PinDirection::INPUT) {
-                gpiod_line_settings_set_direction(settings, GPIOD_LINE_DIRECTION_INPUT);
-            }
-            else if (config.dir == PinDirection::OUTPUT) {
-                gpiod_line_settings_set_direction(settings, GPIOD_LINE_DIRECTION_OUTPUT);
-                if (config.drive == PinDrive::OPEN_DRAIN)       gpiod_line_settings_set_drive(settings, GPIOD_LINE_DRIVE_OPEN_DRAIN);
-                else if (config.drive == PinDrive::OPEN_SOURCE) gpiod_line_settings_set_drive(settings, GPIOD_LINE_DRIVE_OPEN_SOURCE);
-                else                                            gpiod_line_settings_set_drive(settings, GPIOD_LINE_DRIVE_PUSH_PULL);
-            }
-            else {
-                gpiod_line_settings_set_direction(settings, GPIOD_LINE_DIRECTION_AS_IS);
-            }
-
-            switch (config.bias) {
-                case PinBias::AS_IS:    gpiod_line_settings_set_bias(settings, GPIOD_LINE_BIAS_AS_IS); break;
-                case PinBias::DISABLE:  gpiod_line_settings_set_bias(settings, GPIOD_LINE_BIAS_DISABLED); break;
-                case PinBias::PULLUP:   gpiod_line_settings_set_bias(settings, GPIOD_LINE_BIAS_PULL_UP); break;
-                case PinBias::PULLDOWN: gpiod_line_settings_set_bias(settings, GPIOD_LINE_BIAS_PULL_DOWN); break;
-                default: break;
-            }
-        }
-
-        if (config.edge != PinEdge::EDGE_NONE) {
-            switch (config.edge) {
-                case PinEdge::RISING:  gpiod_line_settings_set_edge_detection(settings, GPIOD_LINE_EDGE_RISING); break;
-                case PinEdge::FALLING: gpiod_line_settings_set_edge_detection(settings, GPIOD_LINE_EDGE_FALLING); break;
-                case PinEdge::BOTH:    gpiod_line_settings_set_edge_detection(settings, GPIOD_LINE_EDGE_BOTH); break;
-                default: break;
-            }
-        }
-
-        gpiod_line_settings_set_active_low(settings, config.polarity == PinPolarity::ACTIVE_LOW);
-
-        if (config.clock == EventClock::REALTIME)
-            gpiod_line_settings_set_event_clock(settings, GPIOD_LINE_CLOCK_REALTIME);
-        else if (config.clock == EventClock::HTE)
-            gpiod_line_settings_set_event_clock(settings, GPIOD_LINE_CLOCK_HTE);
-        else
-            gpiod_line_settings_set_event_clock(settings, GPIOD_LINE_CLOCK_MONOTONIC);
-
-        if (config.debounce > 0) {
-            gpiod_line_settings_set_debounce_period_us(settings, static_cast<unsigned long>(config.debounce) * 1000UL);
-        }
-
-        gpiod_line_direction dir = gpiod_line_settings_get_direction(settings);
-        static_line_data[line].is_output = (dir == GPIOD_LINE_DIRECTION_OUTPUT)? true:false;
-
-        gpiod_line_config_add_line_settings(lcfg, &offset, 1, settings);
-
-        gpiod_request_config* rcfg = gpiod_request_config_new();
-        if (!rcfg) {
-            gpiod_line_config_free(lcfg);
-            gpiod_line_settings_free(settings);
-            return -21;
-        }
-
-        gpiod_request_config_set_consumer(rcfg, config.consumer);
-        gpiod_line_request* req = gpiod_chip_request_lines(chip, rcfg, lcfg);
-
-        gpiod_line_config_free(lcfg);
-        gpiod_line_settings_free(settings);
-        gpiod_request_config_free(rcfg);
-
-        if (!req) return -20;
-
-        static_line_data[line].request = req;
-
-        return 0;
-    }
-
 
 
 /******************************************************************************************
@@ -1914,114 +1714,6 @@ private:
         line_threads[line].reset();
     }
 
-    void interruptWorker(uint8_t line, PinEvent event_settings) {
-
-        gpiod_line_request* req = nullptr;
-        {
-            std::scoped_lock lock(static_line_data[line].mtx);
-            req = static_line_data[line].request;
-        }
-
-        if (!req) {
-            line_threads[line].reset();
-            return;
-        }
-
-        gpiod_edge_event_buffer* buffer = gpiod_edge_event_buffer_new(event_settings.buffer_size);
-        if (!buffer) {
-            line_threads[line].reset();
-            return;
-        }
-
-        uint64_t divisor = 1ULL;
-        if (event_settings.timestamp_unit == TimeUnit::MICROS)      divisor = 1000ULL;
-        else if (event_settings.timestamp_unit == TimeUnit::MILLIS) divisor = 1000000ULL;
-
-        while (gpiod_line_request_wait_edge_events(req, 0) > 0) {
-            if (gpiod_line_request_read_edge_events(req, buffer, event_settings.buffer_size) <= 0) break;
-        }
-
-        UnpackedFlags flags{irq_flags[line].get()};
-        uint8_t last_prio = 255;
-
-        line_threads[line].ready.store(true, std::memory_order_relaxed);
-
-        while (line_threads[line].running.load(std::memory_order_relaxed)) {
-
-            flags.raw = irq_flags[line].get();
-
-            if (flags.spinPriority() != last_prio) {
-                last_prio = flags.spinPriority();
-                setThreadPriority(line, static_cast<PinFlags::SpinPriority>(last_prio));
-            }
-
-            if (flags.worker() == PinFlags::STOP) break;
-
-            if (flags.worker() == PinFlags::PAUSE) {
-                uint32_t idle = flags.idleDuration();
-                if (idle > 0) {
-                    if (flags.idleUnit() == PinFlags::MICROS)
-                        std::this_thread::sleep_for(std::chrono::microseconds(idle));
-                    else
-                        std::this_thread::sleep_for(std::chrono::milliseconds(idle));
-
-                    while (gpiod_line_request_wait_edge_events(req, 0) > 0) {
-                        if (gpiod_line_request_read_edge_events(req, buffer, event_settings.buffer_size) <= 0) break;
-                    }
-
-                    irq_flags[line].applyPacket(PinFlags().setWorker(PinFlags::RUN));
-                    flags.raw = irq_flags[line].get();
-                }
-                else {
-                    std::this_thread::sleep_for(std::chrono::milliseconds(20));
-                    continue;
-                }
-            }
-
-            const int waitRes = gpiod_line_request_wait_edge_events(req, static_cast<int64_t>(event_settings.timeout_ns));
-            if (waitRes < 0) {
-                if (errno == EINTR) continue;
-                break;
-            }
-            if (waitRes == 0) continue;
-
-            const int eventCount = gpiod_line_request_read_edge_events(req, buffer, event_settings.buffer_size);
-            if (eventCount < 0) break;
-
-            for (int i = 0; i < eventCount; ++i) {
-                if (!line_threads[line].running.load(std::memory_order_relaxed)) break;
-
-                gpiod_edge_event* event = gpiod_edge_event_buffer_get_event(buffer, i);
-                if (!event) continue;
-
-                const auto eventType = gpiod_edge_event_get_event_type(event);
-                const uint64_t timestamp = gpiod_edge_event_get_timestamp_ns(event) / divisor;
-
-                if (eventType == GPIOD_EDGE_EVENT_RISING_EDGE) {
-                    event_settings.callback(line, PinEdgeLevel::IS_RISING, timestamp);
-                }
-                else if (eventType == GPIOD_EDGE_EVENT_FALLING_EDGE) {
-                    event_settings.callback(line, PinEdgeLevel::IS_FALLING, timestamp);
-                }
-
-                uint32_t rem = irq_cycles[line].load(std::memory_order_relaxed);
-                if (rem > 0) {
-                    if (irq_cycles[line].fetch_sub(1, std::memory_order_acq_rel) == 1) {
-                        line_threads[line].running.store(false, std::memory_order_relaxed);
-                        break;
-                    }
-                }
-
-                if (flags.runMode() == PinFlags::SEQUENCE) {
-                    line_threads[line].running.store(false, std::memory_order_relaxed);
-                    break;
-                }
-            }
-        }
-
-        gpiod_edge_event_buffer_free(buffer);
-        line_threads[line].reset();
-    }
 
 
 /******************************************************************************************
@@ -2040,6 +1732,10 @@ private:
         UnpackedFlags flags{line_flags.get()};
         bool has_data = false;
         uint8_t last_prio = 255;
+
+        using clock = std::chrono::steady_clock;
+        clock::time_point next_edge{};
+        bool schedule_active = false;
 
         line_threads[line].ready.store(true, std::memory_order_relaxed);
 
@@ -2070,6 +1766,7 @@ private:
 
                 setPin(line, (flags.invertMode() == PinFlags::INVERT) ? PinValue::HIGH : PinValue::LOW);
 
+                schedule_active = false;
                 uint32_t idle = flags.idleDuration();
 
                 if (idle > 0) {
@@ -2088,8 +1785,47 @@ private:
 
             if (!has_data) {
                 setPin(line, (flags.invertMode() == PinFlags::INVERT) ? PinValue::HIGH : PinValue::LOW);
+                schedule_active = false;
                 std::this_thread::sleep_for(std::chrono::milliseconds(40));
                 continue;
+            }
+
+            const bool use_deadline = (flags.unitMode() == PinFlags::MICROS) &&
+                                      (flags.spinMode() != PinFlags::OFF);
+
+            auto waitUntilNextEdge = [&](uint32_t span_us) {
+                if (!schedule_active) {
+                    next_edge = clock::now();
+                    schedule_active = true;
+                }
+
+                next_edge += std::chrono::microseconds(span_us);
+
+                const auto now = clock::now();
+                if (now >= next_edge) {
+                    next_edge = now;
+                    return;
+                }
+
+                if (flags.spinMode() == PinFlags::BUSY) {
+                    while (clock::now() < next_edge) {
+                    }
+                    return;
+                }
+
+                const auto rem_us = static_cast<uint32_t>(
+                    std::chrono::duration_cast<std::chrono::microseconds>(next_edge - now).count()
+                );
+                if (rem_us > 1) {
+                    spinHybrid(rem_us - 1, flags);
+                }
+                while (clock::now() < next_edge) {
+                }
+            };
+
+
+            if (!use_deadline) {
+                schedule_active = false;
             }
 
             uint8_t offset = (flags.spinMode() == PinFlags::OFF) ? resolveJitterOffset(flags.jitterOffset()) : 0;
@@ -2100,7 +1836,7 @@ private:
                 setPin(line, (flags.invertMode() == PinFlags::INVERT) ? PinValue::LOW : PinValue::HIGH);
 
                 if (flags.unitMode() == PinFlags::MICROS) {
-                    if (flags.spinMode() != PinFlags::OFF) spinHybrid(high_t, flags);
+                    if (flags.spinMode() != PinFlags::OFF) waitUntilNextEdge(high_t);
                     else std::this_thread::sleep_for(std::chrono::microseconds(high_t));
                 }
                 else {
@@ -2116,7 +1852,7 @@ private:
                 setPin(line, (flags.invertMode() == PinFlags::INVERT) ? PinValue::HIGH : PinValue::LOW);
 
                 if (flags.unitMode() == PinFlags::MICROS) {
-                    if (flags.spinMode() != PinFlags::OFF) spinHybrid(low_t, flags);
+                    if (flags.spinMode() != PinFlags::OFF) waitUntilNextEdge(low_t);
                     else std::this_thread::sleep_for(std::chrono::microseconds(low_t));
                 }
                 else {
@@ -2173,15 +1909,6 @@ private:
         irq_flags[line].flags_data.store(0, std::memory_order_relaxed);
         line_change[line] = {};
 
-        if (full_reset) {
-            line_debounce[line] = {};
-        }
-        else {
-            line_debounce[line].timestamp   = 0;
-            line_debounce[line].last_type   = 0;
-            line_debounce[line].last_val    = 0;
-            line_debounce[line].line_locked = 0;
-        }
     }
 
 
@@ -2424,10 +2151,10 @@ namespace gpiodwrap {
     constexpr auto OFFSET_NONE     = gpiodWrap::PinFlags::OFFSET_NONE;
     constexpr auto OFFSET_20       = gpiodWrap::PinFlags::OFFSET_20;
     constexpr auto OFFSET_40       = gpiodWrap::PinFlags::OFFSET_40;
-    constexpr auto OFFSET_60       = gpiodWrap::PinFlags::OFFSET_60;   //  Pi4 & 5, CM4 & 5, Pi400 & 500
-    constexpr auto OFFSET_80       = gpiodWrap::PinFlags::OFFSET_80;   //  Pi3, CM3
-    constexpr auto OFFSET_100      = gpiodWrap::PinFlags::OFFSET_100;  //  Pi2, CM2, ZERO2
-    constexpr auto OFFSET_120      = gpiodWrap::PinFlags::OFFSET_120;  //  Pi1, CM1, ZERO1
+    constexpr auto OFFSET_60       = gpiodWrap::PinFlags::OFFSET_60;
+    constexpr auto OFFSET_80       = gpiodWrap::PinFlags::OFFSET_80;
+    constexpr auto OFFSET_100      = gpiodWrap::PinFlags::OFFSET_100;
+    constexpr auto OFFSET_120      = gpiodWrap::PinFlags::OFFSET_120;
     constexpr auto OFFSET_140      = gpiodWrap::PinFlags::OFFSET_140;
 
 } //namespace gpiodwrap

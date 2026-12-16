@@ -3,7 +3,7 @@
  * @brief pulsePin benchmark
  *
  * @author Kay Donau
- * @date 11.2026
+ * @date 12.2026
  *
  * @github https://github.com/raspino-org/gpiodWrap
  *
@@ -32,37 +32,43 @@
 
 
 #include <chrono>
+#include <cmath>
+#include <iostream>
 #include <thread>
 
 #include "gpiodWrap.hpp"
 
 gpiodWrap gpio;
-
-constexpr int oszi_pin = 17;
-int interval = 1000;
+constexpr int led = 17;
 
 int main() {
-
     using namespace gpiodwrap;
 
-    gpio.configurePin(oszi_pin, OUTPUT);
+    std::cout << "Exit pulsePin frequency sweep Ctrl+C\n";
+
+    gpio.configurePin(led, OUTPUT);
 
     PinFlags flags;
     flags.setUnitMode(PinFlags::MICROS);
     flags.setSpinMode(PinFlags::BUSY);
     flags.setSpinPriority(PinFlags::HIGH);
+    flags.setSpinLatency(PinFlags::REALTIME);
 
-    gpio.pulsePin(oszi_pin, flags);
+    gpio.pulsePin(led, flags);
 
-    for (int i = 0; i < 7; i++) {
+    double interval_us = 1000.0;
 
-        gpio.pulsePin(oszi_pin, interval, interval);
+    for (int i = 0; i < 11; ++i) {
+        const auto half_us = static_cast<uint32_t>(std::lround(interval_us));
+        gpio.pulsePin(led, half_us, half_us);
 
-        float frequency = 1000.0 / (interval * 2); 
+        const double frequency_khz = (half_us > 0) ? 1000.0 / (static_cast<double>(half_us) * 2.0) : 0.0;
 
-        std::cout << "Interval: " << interval << " us | " << frequency << " kHz\n";
-        interval /= 2;
+        std::cout << "Interval: " << half_us << " us | " << frequency_khz << " kHz\n";
 
-        std::this_thread::sleep_for(std::chrono::seconds(4));
+        std::this_thread::sleep_for(std::chrono::seconds(10));
+        interval_us /= 2.0;
     }
 }
+
+

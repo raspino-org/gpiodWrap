@@ -47,16 +47,16 @@
 #include <thread>
 #include <iostream>
 
-#include "gpiodWrapV1.hpp"
+#include "gpiodWrap.hpp"
 
-gpiodWrapV1 gpio;
+gpiodWrap gpio;
 
 constexpr int pin = 17;
 
 
 int main() {
 
-    using namespace gpiodwrapv1;
+    using namespace gpiodwrap;
 
     gpio.configurePin(pin, OUTPUT);
 
@@ -74,7 +74,7 @@ int main() {
 
     gpio.pulsePin(pin, 500, 500);
 
-    std::this_thread::sleep_for(std::chrono::milliseconds(6000));
+    std::this_thread::sleep_for(std::chrono::milliseconds(2000));
 
 
     // 2. Named Configuration Object (Reusable PinFlags)
