@@ -95,7 +95,7 @@ g++ -std=c++17 -O2 main.cpp -o app -lgpiod -pthread
 //if it doesn't show up, keep going (don't forget the 'a').
   sudo usermod -aG gpio username
 
-//Sign up again
+//Log in again
   exit
 
 ```
