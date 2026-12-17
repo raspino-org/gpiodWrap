@@ -22,10 +22,6 @@
 
 gpiodWrap gpio;
 
-#include <iostream>
-#include <thread>
-#include <chrono>
-
 constexpr int led = 17;
 double interval_ms = 1000.0;
 
@@ -36,7 +32,7 @@ int main() {
 
     gpio.configurePin(led, OUTPUT);
 
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 8; i++) {
         gpio.pulsePin(led, static_cast<int>(interval_ms), static_cast<int>(interval_ms));
 
         double frequency = 1000.0 / (interval_ms * 2.0);

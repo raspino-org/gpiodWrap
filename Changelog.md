@@ -5,15 +5,19 @@ All notable changes to **gpiodWrap** will be documented in this file.
 
 ---
 
-## [2.0.1] - 2026-12-15
+## [2.0.1] - 2026-12-17
 
 > **License Change:** Switched to **MIT**.
 
 ### Added
-- **Dynamic Line Reconfiguration:**
-  - `reconfigurePin()`: Stops active workers on a pin, releases any existing line request, and re-requests the line with updated `PinConfig`, `InputMode`, or `OutputMode` settings while preserving the previous consumer label when omitted.
 - **Runtime Interrupt Control Overload:**
   - `interruptPin(pin, const PinFlags&)`: Updates runtime worker control flags (`RUN`, `PAUSE`, `STOP`, idle duration, run mode, and spin priority) without restarting or re-registering the callback.
+
+### Changed
+- **Absolute `steady_clock` Deadline Scheduling in `dynamicWorker()`:** Replaced relative post-`setPin()` waits in active `MICROS` spin modes (`spinMode() != PinFlags::OFF`) with an absolute `std::chrono::steady_clock` edge schedule (`next_edge`) so the `setPin()` `ioctl`/PCIe round-trip no longer accumulates onto every half-period.
+  - Polls directly against `next_edge` in `PinFlags::BUSY` mode and polls the sub-microsecond remainder after `spinHybrid()` in hybrid spin modes to eliminate `1 µs` truncation jitter.
+  - Resets `next_edge = now` when falling behind the syscall ceiling to prevent catch-up bursts, and clears schedule state across `PAUSE` intervals and empty queues.
+  - Raises the documented Raspberry Pi 5 (`libgpiod` v2, RP1) userspace limit in `MICROS` mode to **`500 kHz`** (`1 µs` half-period, `2.000 µs` period); short-duration stress tests without long-term stability guarantees peaked at `625 kHz` (`800 ns` / `800 ns`).
 
 ### Fixed
 - **C++17 Overload Resolution in `interruptPin()`:** Constrained the callback template via `std::enable_if_t` so passing non-`const` `PinFlags` selects the `const PinFlags&` overload instead of triggering the callback `static_assert`, aligned the `(int, uint64_t)` callback check, and updated the fallback `static_assert` message to English.

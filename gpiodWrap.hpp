@@ -11,7 +11,7 @@
  * @author Kay Donau
  * @gpiodWrap
  * @version 2.0.1
- * @date 2026-12-16
+ * @date 2026-12-17
  *
  * @github https://github.com/raspino-org/gpiodWrap
  *
@@ -1822,7 +1822,6 @@ private:
                 while (clock::now() < next_edge) {
                 }
             };
-
 
             if (!use_deadline) {
                 schedule_active = false;

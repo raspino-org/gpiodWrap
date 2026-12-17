@@ -1,3 +1,21 @@
+/**
+ * @file pwm_queue.cpp
+ * @brief tests queue & databases
+ *
+ * @author Kay Donau
+ * @date 12.2026
+ *
+ * @github https://github.com/raspino-org/gpiodWrap
+ *
+ * gpiodWrap is a part of the Raspino-Project <https://www.raspino.org>
+ * @copyright Copyright (c) 2025-2026 Raspino-Projekt <dev@raspino.org>
+ * @license MIT
+ * 
+ * Raspino (TM) is a trademark of the Raspino-Project.
+ * https://github.com/raspino-org
+ */
+
+
 #include <iostream>
 #include <chrono>
 #include <thread>

@@ -3,7 +3,7 @@
  * @brief pwmPin example
  *
  * @author Kay Donau
- * @date 11.2026
+ * @date 12.2026
  *
  * @github https://github.com/raspino-org/gpiodWrap
  *
@@ -64,16 +64,26 @@ void alert() {
 }
 
 
-int main() {
+int main(int argc, char* argv[]) {
 
     using namespace gpiodwrap;
 
-    std::cout << "For this test, you need a passive piezo buzzer on line " << buzzer << "\n\nExit pwmPin buzzeralert Ctrl+C\n";
+    std::cout << "For this test, you need a passive piezo buzzer on line " << buzzer << ".\n"
+              << "Launch sudo buzzer_alert which parameters low, medium, or high for thread priority—and you will hear a difference.\n"
+              << "sudo buzzer_alert medium\n\n"
+              << "Exit pwmPin buzzeralert Ctrl+C\n";
 
     gpio.configurePin(buzzer, OUTPUT);
 
     PinFlags flags;
-        flags.setSpinPriority(PinFlags::MEDIUM);
+
+        if (argc > 1) {
+            if (std::string(argv[1]) == "low") flags.setSpinPriority(PinFlags::LOW);
+            else if (std::string(argv[1]) == "medium") flags.setSpinPriority(PinFlags::MEDIUM);
+            else if (std::string(argv[1]) == "high") flags.setSpinPriority(PinFlags::HIGH);
+            else flags.setSpinPriority(PinFlags::NONE);
+        }
+
         flags.setIdleUnit(PinFlags::MILLIS);
         flags.setIdleDuration(200);
 
@@ -89,6 +99,6 @@ int main() {
             change = !change;
         }
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(40));
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
 }

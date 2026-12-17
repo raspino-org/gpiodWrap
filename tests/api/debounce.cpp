@@ -3,13 +3,16 @@
  * @brief api tests
  *
  * @author Kay Donau
- * @date 11.2026
+ * @date 12.2026
  *
  * @github https://github.com/raspino-org/gpiodWrap
  *
- * gpiodWrap is a part of the Raspino-Project <https://raspino.org>
+ * gpiodWrap is a part of the Raspino-Project <https://www.raspino.org>
  * @copyright Copyright (c) 2025-2026 Raspino-Projekt <dev@raspino.org>
- * @license GNU General Public License v3.0 (GPL-3.0-or-later)
+ * @license MIT
+ * 
+ * Raspino (TM) is a trademark of the Raspino-Project.
+ * https://github.com/raspino-org
  */
 
 
