@@ -1,8 +1,9 @@
-<div style="display: flex; gap: 16px;" align="right">
+<div style="display: flex; gap: 16px;" align="center">
 <img src="https://www.raspino.org/views/view_status.php?rp=gpiodWrap&type=release" alt="Views">
 <img src="https://www.raspino.org/views/view_status.php?rp=gpiodWrap&type=stars" alt="Views">
 <img src="https://www.raspino.org/views/view_status.php?rp=gpiodWrap" alt="Views">
-</div>
+</div>  
+
 <div align="center">
   <img src="/resources/images/logo/gw.png" alt="gpiodWrap Logo" width="260">
   <br><br>
@@ -12,7 +13,7 @@
 <br>
 <br>
 
-##### Now also available for libgpiod-V1 (v1.6.x) <a href="https://github.com/raspino-org/gpiodWrapV1">gpiodWrapV1</a>  
+##### Now also available for libgpiod v1.6.x <a href="https://github.com/raspino-org/gpiodWrapV1">gpiodWrapV1</a>  
 
 ---
 `gpiodWrap` is a header-only C++17 wrapper built on top of Linux `libgpiod` (v2) and part of the **[Raspino Initiative](https://www.raspino.org)** (External link). It replaces the complexity of raw kernel character device APIs with clean, Arduino inspired functions while offering multi threaded pulse generation, software PWM, hardware edge interrupts, and oscilloscope calibrated jitter compensation.
