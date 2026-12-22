@@ -1,6 +1,6 @@
 <div style="display: flex; gap: 16px;" align="center">
-<img src="https://www.raspino.org/views/view_status.php?rp=gpiodWrap&type=release" alt="Views">
-<img src="https://www.raspino.org/views/view_status.php?rp=gpiodWrap&type=stars" alt="Views">
+<img src="https://www.raspino.org/views/view_status.php?rp=gpiodWrap&type=release" alt="Release">
+<img src="https://www.raspino.org/views/view_status.php?rp=gpiodWrap&type=stars" alt="Stars">
 <img src="https://www.raspino.org/views/view_status.php?rp=gpiodWrap" alt="Views">
 </div>  
 
