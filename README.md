@@ -130,6 +130,22 @@ The complete API reference, parameter tables, and code examples are available in
 
 ---
 
+## 🚨 Hardware Safety & Signal Handling (Safe-by-Default)
+
+Uncontrolled program termination (e.g., via `Ctrl + C` / `SIGINT or SIGTERM`) can be hazardous in hardware control applications if outputs connected to motors, relays, or heating elements remain active in an undefined state.
+
+`gpiodWrap` addresses this by adhering to the **Safe-by-Default** principle:
+
+* **Automatic Fail-Safe:**
+
+    Upon receiving `SIGINT or SIGTERM`, all active output pins are automatically reverted to a safe, high-impedance input state (`INPUT`) before the GPIO chip is released.
+
+* **Decoupled Watchdog Thread:**
+
+    The POSIX signal handler exclusively modifies atomic flags (100% `async-signal-safe`). Hardware cleanup is executed asynchronously in a separate watchdog thread—completely free from C library locks or deadlock risks.
+
+---
+
 ## 🤝 Contributions
 
 Pull requests and improvements are welcome.  
