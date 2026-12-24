@@ -145,6 +145,20 @@ Uncontrolled program termination (e.g., via `Ctrl + C` / `SIGINT or SIGTERM`) ca
     The POSIX signal handler exclusively modifies atomic flags (100% `async-signal-safe`). Hardware cleanup is executed asynchronously in a separate watchdog thread—completely free from C library locks or deadlock risks.
 
 ---
+  
+## 🛠️ Disabling Signal Handling
+If your application logic manages OS signals independently, the built-in signal interception mechanism and its watchdog thread can be disabled entirely with zero runtime overhead via CMake:
+
+```bash
+cmake -DNO_SIGNAL_HANDLING=ON ..
+```
+In C++ Source Code:
+```
+#define NO_SIGNAL_HANDLING
+#include "gpiodWrapV1.hpp"
+```
+
+---
 
 ## 🤝 Contributions
 
